@@ -57,21 +57,23 @@
   .peekDots{display:flex;gap:6px}
   .peekDots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.85);display:block}
   .peekDots i:first-child{transform:scale(1.5)}
-  /* right icon rail, like short-video apps */
+  /* right icon rail, like short-video apps. Compact (44px buttons,
+     50px reserved at the right edge) so games can center on the
+     full screen width; buttons stay comfortably tappable. */
   #rail{
-    position:absolute;right:8px;bottom:calc(6% + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    z-index:6;display:flex;flex-direction:column;align-items:center;gap:13px;
+    position:absolute;right:6px;bottom:calc(6% + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:6;display:flex;flex-direction:column;align-items:center;gap:10px;
     transition:opacity .25s;
   }
   .railBtn{
-    width:52px;height:52px;min-height:52px;border:0;border-radius:50%;cursor:pointer;
+    width:44px;height:44px;min-height:44px;border:0;border-radius:50%;cursor:pointer;
     background:rgba(10,10,24,.42);backdrop-filter:blur(6px);color:#fff;
     display:flex;align-items:center;justify-content:center;padding:0;
     box-shadow:0 4px 16px rgba(0,0,0,.35),inset 0 0 0 1.5px rgba(255,255,255,.28);
     transition:transform .15s,background .2s;
   }
   .railBtn:active{transform:scale(.88)}
-  .railBtn svg{width:25px;height:25px;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+  .railBtn svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
   .railItem{display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
   .floatHeart{position:absolute;left:50%;bottom:36px;width:22px;height:22px;pointer-events:none;
     animation:heartFloat 1s ease-out forwards}
@@ -832,9 +834,11 @@ function text(str,x,y,size,color,align,weight){
   ctx.fillText(str,x,y);ctx.shadowBlur=0;ctx.shadowOffsetY=0;
 }
 /* ---------- mini-games ---------- */
-/* Safe action zone: x 6%..76% of width, y 14%..84% of height
-   (right rail + bottom caption area stay clear for short-video crops). */
-function safeX(){return rr(W*.12,W*.68)}
+/* Action zone: centered on the full screen width (x center 50%),
+   tappable centers roughly x 17%..83% so objects (with radius) span
+   about x 6%..94% while centers stay clear of the compact right rail;
+   y 14%..84% of height keeps the bottom caption area clear. */
+function safeX(){return rr(W*.17,W*.83)}
 function safeY(){return rr(H*.2,H*.72)}
 
 /* ---------- shared helpers for the 20 new games ---------- */
@@ -937,7 +941,7 @@ function drawObj(kind,x,y,r,color){
 var FACTORIES={
 pop:function(d){
   var items=[],spawnT=.35;
-  [[.3,.34,false],[.58,.55,false],[.34,.68,true]].forEach(function(cfg){
+  [[.38,.34,false],[.66,.55,false],[.42,.68,true]].forEach(function(cfg){
     items.push({x:W*cfg[0],y:H*cfg[1],r:W*.105,bomb:cfg[2],shape:pick(SHAPES),
       color:pick(PALETTE),age:rr(.3,.7),life:2.0});
   });
@@ -982,17 +986,17 @@ catch:function(d){
      finger never has to sit on the bucket), TAP anywhere = bucket
      glides quickly to that x. Wide mouth + a gentle magnet pulls
      near-miss stars in. Demo shows drag first, then tap-to-move. */
-  var bx=W*.4,tx=W*.4,bx0=bx,items=[],spawnT=.5,tilt=0,glideT=0;
+  var bx=W*.5,tx=W*.5,bx0=bx,items=[],spawnT=.5,tilt=0,glideT=0;
   function seedItems(){
     items=[];
-    [[.3,.3,false],[.55,.52,false],[.42,.08,true]].forEach(function(cfg){
+    [[.38,.3,false],[.63,.52,false],[.5,.08,true]].forEach(function(cfg){
       items.push({x:W*cfg[0],y:H*cfg[1],vy:H*.3,bomb:cfg[2],rot:rr(0,6)});
     });
   }
   seedItems();
-  function clampX(x){return clamp(x,W*.19,W*.6)}
+  function clampX(x){return clamp(x,W*.29,W*.71)}
   return{duration:15,target:200,
-    onPlayStart:function(){bx=tx=W*.4;tilt=0;spawnT=.6;seedItems()},
+    onPlayStart:function(){bx=tx=W*.5;tilt=0;spawnT=.6;seedItems()},
     update:function(dt){
       /* tap-to-move glide: fast exponential approach, slight tilt */
       if(Math.abs(tx-bx)>.5){
@@ -1002,7 +1006,7 @@ catch:function(d){
       }else tilt*=.82;
       spawnT-=dt;
       if(spawnT<=0){spawnT=Math.max(.34,.72-d*.05);
-        items.push({x:rr(W*.16,W*.62),y:-30,vy:(H*.3+d*36)*rr(.85,1.2),bomb:R()<.2,rot:rr(0,6)})}
+        items.push({x:rr(W*.18,W*.82),y:-30,vy:(H*.3+d*36)*rr(.85,1.2),bomb:R()<.2,rot:rr(0,6)})}
       for(var i=items.length-1;i>=0;i--){var it=items[i];it.y+=it.vy*dt;it.rot+=dt*3;
         /* magnet: a star just above the rim slides toward the mouth */
         if(!it.bomb&&it.y>H*.68&&it.y<H*.83&&Math.abs(it.x-bx)<W*.31)
@@ -1014,7 +1018,7 @@ catch:function(d){
         }else if(it.y>H*.93){items.splice(i,1);if(!it.bomb)combo=0}}
     },
     draw:function(){
-      drawDragTrack(W*.19,W*.6,H*.845);
+      drawDragTrack(W*.29,W*.71,H*.845);
       /* tap target marker while gliding */
       if(Math.abs(tx-bx)>W*.03){
         ctx.strokeStyle='rgba(167,232,208,.9)';ctx.lineWidth=4;
@@ -1053,7 +1057,7 @@ catch:function(d){
         if(Math.abs(tx-star.x)>4)tx=clampX(star.x);
         return{x:clampX(star.x),y:H*.845,tapMark:true};
       }
-      return{x:bx,y:H*.845,slide:true,anchor:W*.4};
+      return{x:bx,y:H*.845,slide:true,anchor:W*.5};
     }
   };
 },
@@ -1067,10 +1071,10 @@ timing:function(d){
       hitFlash=Math.max(0,hitFlash-dt*3);
     },
     draw:function(){
-      var x0=W*.1,x1=W*.7,y=H*.56,bh=H*.075;
+      var x0=W*.2,x1=W*.8,y=H*.56,bh=H*.075;
       /* big target face reacts */
-      drawMascot(W*.4,H*.34,W*.135,'happy',hitFlash>.4?.82:1+Math.sin(elapsed*4)*.045);
-      if(perfects>=3)drawCrown(W*.4,H*.34-W*.17,W*.07);
+      drawMascot(W*.5,H*.34,W*.135,'happy',hitFlash>.4?.82:1+Math.sin(elapsed*4)*.045);
+      if(perfects>=3)drawCrown(W*.5,H*.34-W*.17,W*.07);
       ctx.fillStyle='rgba(255,255,255,.18)';rrPath(x0,y-bh/2,x1-x0,bh,bh/2);ctx.fill();
       var zx=x0+zone*(x1-x0),zw=zoneW*(x1-x0);
       ctx.fillStyle='#34d399';rrPath(zx-zw/2,y-bh/2,zw,bh,bh/2);ctx.fill();
@@ -1083,24 +1087,24 @@ timing:function(d){
       /* one big obvious tap button */
       var btnY=H*.76,btnR=W*.105*(hitFlash>.4?.9:1+Math.sin(elapsed*6)*.04);
       ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=16;ctx.shadowOffsetY=8;
-      ctx.fillStyle='#ff2d55';ctx.beginPath();ctx.arc(W*.4,btnY,btnR,0,7);ctx.fill();ctx.restore();
+      ctx.fillStyle='#ff2d55';ctx.beginPath();ctx.arc(W*.5,btnY,btnR,0,7);ctx.fill();ctx.restore();
       ctx.strokeStyle='#fff';ctx.lineWidth=5;
-      ctx.beginPath();ctx.arc(W*.4,btnY,btnR,0,7);ctx.stroke();
-      drawShape('star',W*.4,btnY,btnR*.52,'#ffd60a',elapsed*2);
-      drawButtonRing(W*.4,btnY,btnR*1.14);
+      ctx.beginPath();ctx.arc(W*.5,btnY,btnR,0,7);ctx.stroke();
+      drawShape('star',W*.5,btnY,btnR*.52,'#ffd60a',elapsed*2);
+      drawButtonRing(W*.5,btnY,btnR*1.14);
     },
     tap:function(x,y){
       var dd=Math.abs(pos-zone);
-      if(dd<.022){perfects++;hitFlash=1;addScore(30,W*.4,H*.46);burst(W*.4,H*.34,'#ffd60a',30);sPerfect();buzz(35);speed+=.09;newZone()}
-      else if(dd<zoneW/2){hitFlash=1;addScore(15,W*.4,H*.46);burst(W*.1+pos*W*.6,H*.56,'#34d399',16);sGood(combo);speed+=.05;newZone()}
-      else failHit(W*.1+pos*W*.6,H*.56,false);
+      if(dd<.022){perfects++;hitFlash=1;addScore(30,W*.5,H*.46);burst(W*.5,H*.34,'#ffd60a',30);sPerfect();buzz(35);speed+=.09;newZone()}
+      else if(dd<zoneW/2){hitFlash=1;addScore(15,W*.5,H*.46);burst(W*.2+pos*W*.6,H*.56,'#34d399',16);sGood(combo);speed+=.05;newZone()}
+      else failHit(W*.2+pos*W*.6,H*.56,false);
     },
-    hint:function(){return{x:W*.4,y:H*.76}},
+    hint:function(){return{x:W*.5,y:H*.76}},
     demoReady:function(){return Math.abs(pos-zone)<zoneW*.42}
   };
 },
 dodge:function(d){
-  var lanes=[W*.18,W*.4,W*.62],lane=1,lane0=1,px=lanes[1],items=[],spawnT=.6,passed=0;
+  var lanes=[W*.28,W*.5,W*.72],lane=1,lane0=1,px=lanes[1],items=[],spawnT=.6,passed=0;
   items.push({lane:0,y:H*.3,vy:H*.36,star:false,shape:'triangle',counted:false});
   items.push({lane:2,y:H*.5,vy:H*.36,star:true,shape:'triangle',counted:false});
   return{duration:16,target:180,
@@ -1168,7 +1172,7 @@ match:function(d){
     }
     for(var i=options.length-1;i>0;i--){var j=Math.floor(R()*(i+1));var t=options[i];options[i]=options[j];options[j]=t}
     options.forEach(function(o,i){
-      o.x=W*(i%2?0.55:0.25);o.y=H*(0.47+Math.floor(i/2)*0.155);o.pop=0;
+      o.x=W*(i%2?0.65:0.35);o.y=H*(0.47+Math.floor(i/2)*0.155);o.pop=0;
     });
   }
   newRound();
@@ -1176,9 +1180,9 @@ match:function(d){
     update:function(dt){options.forEach(function(o){o.pop=Math.min(1,o.pop+dt*5)})},
     draw:function(){
       /* prompt card */
-      ctx.fillStyle='rgba(255,255,255,.94)';rrPath(W*.22,H*.17,W*.36,H*.19,22);ctx.fill();
-      drawShape(prompt.shape,W*.4,H*.265,W*.085*(1+Math.sin(elapsed*5)*.06),prompt.color,Math.sin(elapsed*2)*.1);
-      drawShape('triangle',W*.4,H*.4,W*.032,'#fff',Math.PI);
+      ctx.fillStyle='rgba(255,255,255,.94)';rrPath(W*.32,H*.17,W*.36,H*.19,22);ctx.fill();
+      drawShape(prompt.shape,W*.5,H*.265,W*.085*(1+Math.sin(elapsed*5)*.06),prompt.color,Math.sin(elapsed*2)*.1);
+      drawShape('triangle',W*.5,H*.4,W*.032,'#fff',Math.PI);
       options.forEach(function(o){
         ctx.save();ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=10;ctx.shadowOffsetY=6;
         ctx.fillStyle='rgba(12,12,30,.55)';rrPath(o.x-W*.12,o.y-H*.065,W*.24,H*.13,20);ctx.fill();ctx.restore();
@@ -1199,19 +1203,19 @@ match:function(d){
   };
 },
 stack:function(d){
-  var bw=W*.44,blocks=[{x:W*.4-bw/2,w:bw,color:PALETTE[2]}],
-      mx=W*.08,mdir=1,mspeed=W*(.36+d*.09),placed=0,perfects=0,camY=0;
+  var bw=W*.44,blocks=[{x:W*.5-bw/2,w:bw,color:PALETTE[2]}],
+      mx=W*.18,mdir=1,mspeed=W*(.36+d*.09),placed=0,perfects=0,camY=0;
   var bh=H*.052,baseY=H*.84;
   function levelY(i){return baseY-i*bh+camY}
   return{duration:18,target:200,
     update:function(dt){
       mx+=mdir*mspeed*dt*(1+placed*.05);
-      if(mx>W*.72-bw){mx=W*.72-bw;mdir=-1}
-      if(mx<W*.04){mx=W*.04;mdir=1}
+      if(mx>W*.82-bw){mx=W*.82-bw;mdir=-1}
+      if(mx<W*.14){mx=W*.14;mdir=1}
       camY+=((placed>6?(placed-6)*bh:0)-camY)*Math.min(1,dt*5);
     },
     draw:function(){
-      ctx.fillStyle='rgba(255,255,255,.25)';rrPath(W*.06,baseY+bh*.55,W*.68,8,4);ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.25)';rrPath(W*.16,baseY+bh*.55,W*.68,8,4);ctx.fill();
       blocks.forEach(function(b,i){
         ctx.fillStyle=b.color;rrPath(b.x,levelY(i)-bh/2,b.w,bh*.92,7);ctx.fill();
         ctx.fillStyle='rgba(255,255,255,.35)';rrPath(b.x+3,levelY(i)-bh/2+3,b.w-6,7,3);ctx.fill();
@@ -1223,13 +1227,13 @@ stack:function(d){
       rrPath(mx,y-bh/2,bw,bh*.92,7);ctx.fill();
       ctx.fillStyle='rgba(255,255,255,.4)';rrPath(mx+3,y-bh/2+3,bw-6,7,3);ctx.fill();
       drawMascot(mx+bw/2,y-bh*.55,W*.045,'happy',1+Math.sin(elapsed*8)*.06);
-      text(placed+' / 10',W*.4,H*.2,30,'#fff');
+      text(placed+' / 10',W*.5,H*.2,30,'#fff');
     },
     tap:function(){
       var top=blocks[blocks.length-1];
       var left=Math.max(mx,top.x),right=Math.min(mx+bw,top.x+top.w),overlap=right-left;
       if(overlap<=4){failHit(mx+bw/2,levelY(blocks.length),false);
-        if(inDemo()||inGrace()){mx=W*.08;return}
+        if(inDemo()||inGrace()){mx=W*.18;return}
         endGame();return}
       var perfect=Math.abs(mx-top.x)<W*.022;
       if(perfect){left=top.x;overlap=top.w;perfects++;bw=Math.min(W*.44,bw+W*.012)}
@@ -1247,8 +1251,8 @@ stack:function(d){
   };
 },
 sequence:function(d){
-  var pads=[{x:W*.26,y:H*.42,c:'#e85d75',s:'circle'},{x:W*.56,y:H*.42,c:'#e0a458',s:'triangle'},
-            {x:W*.26,y:H*.62,c:'#5fb0c4',s:'square'},{x:W*.56,y:H*.62,c:'#6db98f',s:'diamond'}];
+  var pads=[{x:W*.35,y:H*.42,c:'#e85d75',s:'circle'},{x:W*.65,y:H*.42,c:'#e0a458',s:'triangle'},
+            {x:W*.35,y:H*.62,c:'#5fb0c4',s:'square'},{x:W*.65,y:H*.62,c:'#6db98f',s:'diamond'}];
   var seq=[],round=0,phase='show',showI=0,showT=0,inputI=0,lit=-1,litT=0,waitT=.5;
   function newRound(){
     round++;seq=[];var len=2+round+Math.min(2,d);
@@ -1272,20 +1276,20 @@ sequence:function(d){
     draw:function(){
       /* phase indicator: eye = watch, star = repeat */
       if(phase==='show'){
-        ctx.save();ctx.translate(W*.41,H*.24);
+        ctx.save();ctx.translate(W*.5,H*.24);
         ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(0,0,W*.13,H*.045,0,0,7);ctx.fill();
         ctx.fillStyle='#15152b';ctx.beginPath();ctx.arc(Math.sin(elapsed*2.4)*W*.05,0,W*.045,0,7);ctx.fill();
         ctx.restore();
         seq.forEach(function(_,i){
           ctx.fillStyle=i<showI?'#ffd60a':'rgba(255,255,255,.35)';
-          ctx.beginPath();ctx.arc(W*.41+(i-(seq.length-1)/2)*22,H*.315,6,0,7);ctx.fill();
+          ctx.beginPath();ctx.arc(W*.5+(i-(seq.length-1)/2)*22,H*.315,6,0,7);ctx.fill();
         });
       }else{
         var pulse=1+Math.sin(elapsed*7)*.12;
-        drawShape('star',W*.41,H*.24,W*.06*pulse,'#ffd60a',elapsed*2);
+        drawShape('star',W*.5,H*.24,W*.06*pulse,'#ffd60a',elapsed*2);
         seq.forEach(function(_,i){
           ctx.fillStyle=i<inputI?'#34d399':'rgba(255,255,255,.35)';
-          ctx.beginPath();ctx.arc(W*.41+(i-(seq.length-1)/2)*22,H*.315,6,0,7);ctx.fill();
+          ctx.beginPath();ctx.arc(W*.5+(i-(seq.length-1)/2)*22,H*.315,6,0,7);ctx.fill();
         });
       }
       pads.forEach(function(p,i){
@@ -1308,7 +1312,7 @@ sequence:function(d){
           if(i===seq[inputI]){
             inputI++;addScore(5,p.x,p.y-H*.09);burst(p.x,p.y,p.c,10);
             if(inputI>=seq.length){
-              addScore(30+seq.length*10,W*.41,H*.36);if(!inDemo()){sPerfect();buzz(30)}
+              addScore(30+seq.length*10,W*.5,H*.36);if(!inDemo()){sPerfect();buzz(30)}
               if(round>=4&&!inDemo()){confetti();sFanfare();endGame()}else newRound();
             }
           }else{
@@ -1320,7 +1324,7 @@ sequence:function(d){
     },
     hint:function(){
       if(phase==='show')return lit>=0?{x:pads[lit].x,y:pads[lit].y,watch:true}
-                                     :{x:W*.41,y:H*.24,watch:true};
+                                     :{x:W*.5,y:H*.24,watch:true};
       if(phase==='input')return{x:pads[seq[inputI]].x,y:pads[seq[inputI]].y};
       return null;
     },
@@ -1328,13 +1332,13 @@ sequence:function(d){
   };
 },
 ring:function(d){
-  var tx=W*.4,ty=H*.45,vx=rr(-1,1)>0?W*.36:-W*.36,vy=H*.23,r=W*.095,ringR=W*.3,hits=0;
+  var tx=W*.5,ty=H*.45,vx=rr(-1,1)>0?W*.36:-W*.36,vy=H*.23,r=W*.095,ringR=W*.3,hits=0;
   function resetRing(){ringR=W*.3}
   return{duration:14,target:320,
     update:function(dt){
       var sp=1+hits*.09+d*.12;
       tx+=vx*sp*dt;ty+=vy*sp*dt;
-      if(tx<W*.14||tx>W*.66){vx*=-1;tx=clamp(tx,W*.14,W*.66)}
+      if(tx<W*.24||tx>W*.76){vx*=-1;tx=clamp(tx,W*.24,W*.76)}
       if(ty<H*.22||ty>H*.74){vy*=-1;ty=clamp(ty,H*.22,H*.74)}
       ringR-=W*.16*dt*(1+hits*.05);
       if(ringR<r*.45){resetRing();combo=0}
@@ -1365,7 +1369,7 @@ ring:function(d){
   };
 },
 balance:function(d){
-  var cx=W*.4,cy=H*.6,L=W*.33,s=0,v=.25,angle=0,angleT=0,angle0=0,
+  var cx=W*.5,cy=H*.6,L=W*.33,s=0,v=.25,angle=0,angleT=0,angle0=0,
       starS=rr(-.75,.75),gust=0,gustT=2.6,gustDir=1,surviveT=0,falling=0;
   function ballPos(){
     var dirx=Math.cos(angle),diry=Math.sin(angle),r=W*.075;
@@ -1421,7 +1425,7 @@ balance:function(d){
       ctx.restore();
       var p=ballPos();
       drawMascot(p.x,p.y,p.r,Math.abs(v)>.75?'dizzy':'happy',clamp(1-Math.abs(v)*.13,.78,1.08));
-      drawDragTrack(W*.14,W*.66,cy+H*.14);
+      drawDragTrack(W*.24,W*.76,cy+H*.14);
       drawGripDots(cx+Math.sin(elapsed*3.1)*W*.24,cy+H*.14);
     },
     dragStart:function(){angle0=angleT},
@@ -1434,7 +1438,7 @@ sort:function(d){
   /* TAP the matching bucket and the item flies into it (primary);
      dragging the item sideways still works too. Wrong bucket tap =
      gentle x + shake, item keeps falling so you can tap again. */
-  var pair=[],item=null,nextShapes=[],correct=0,itemX0=W*.4,wrongSide=-1,wrongT=0;
+  var pair=[],item=null,nextShapes=[],correct=0,itemX0=W*.5,wrongSide=-1,wrongT=0;
   function newPair(){
     var a=pick(SHAPES),b=pick(SHAPES);
     while(b===a)b=pick(SHAPES);
@@ -1443,22 +1447,22 @@ sort:function(d){
   function spawn(){
     var shape=nextShapes.length?nextShapes.shift():pick(pair);
     while(nextShapes.length<2)nextShapes.push(pick(pair));
-    item={shape:shape,color:pick(PALETTE),x:W*.4,y:H*.31,vy:H*(.085+d*.013+correct*.004),mode:'fall',t:0,tx:0,ty:0,ok:false};
+    item={shape:shape,color:pick(PALETTE),x:W*.5,y:H*.31,vy:H*(.085+d*.013+correct*.004),mode:'fall',t:0,tx:0,ty:0,ok:false};
   }
   newPair();spawn();
   function send(side){
     if(!item||item.mode!=='fall')return;
     item.mode='fly';item.t=0;
-    item.tx=W*(side?0.6:0.2);item.ty=H*.79;
+    item.tx=W*(side?0.7:0.3);item.ty=H*.79;
     item.ok=item.shape===pair[side];
     tone(side?760:560,.1,'triangle',.1);
   }
   function tapBucket(x,y){
     if(!item||item.mode!=='fall'||y<H*.58)return;
-    var side=x<W*.4?0:1;
+    var side=x<W*.5?0:1;
     if(item.shape===pair[side])send(side);
     else{wrongSide=side;wrongT=.55;
-      stamp('✕',W*(side?0.6:0.2),H*.67,'#ff8fa3');
+      stamp('✕',W*(side?0.7:0.3),H*.67,'#ff8fa3');
       tone(240,.14,'sine',.08);buzz(25);
       hintReplay=Math.max(hintReplay,1.2)}
   }
@@ -1487,14 +1491,14 @@ sort:function(d){
       /* queue preview */
       nextShapes.forEach(function(sh,i){
         ctx.globalAlpha=.55-i*.18;
-        drawShape(sh,W*.4,H*(.15+i*.05),W*.03,'#ffffff',0);
+        drawShape(sh,W*.5,H*(.15+i*.05),W*.03,'#ffffff',0);
         ctx.globalAlpha=1;
       });
-      drawShape('triangle',W*.4,H*.245,W*.024,'rgba(255,255,255,.8)',Math.PI);
+      drawShape('triangle',W*.5,H*.245,W*.024,'rgba(255,255,255,.8)',Math.PI);
       /* bins */
       [0,1].forEach(function(side){
         var pulse=reduced?1:1+Math.sin(elapsed*3.2+side*1.7)*.03;
-        var bx=W*(side?0.6:0.2),by=H*.8,bw=W*.34*pulse,bh=H*.13*pulse;
+        var bx=W*(side?0.7:0.3),by=H*.8,bw=W*.34*pulse,bh=H*.13*pulse;
         if(wrongSide===side&&wrongT>0)bx+=Math.sin(elapsed*42)*7*wrongT;
         var glow=item&&item.mode==='fall'&&item.shape===pair[side]&&(inDemo()||successCount<2);
         ctx.save();
@@ -1531,16 +1535,16 @@ sort:function(d){
     },
     tap:tapBucket,tapTo:tapBucket,
     grab:function(x,y){return y>H*.58||(item&&dist(x,y,item.x,item.y)<W*.22)},
-    dragStart:function(){itemX0=item?item.x:W*.4},
+    dragStart:function(){itemX0=item?item.x:W*.5},
     drag:function(x,y,dx){
       if(!item||item.mode!=='fall')return;
-      item.x=clamp(dx==null?x:itemX0+dx,W*.14,W*.66);
-      if(item.x<W*.21)send(0);else if(item.x>W*.59)send(1);
+      item.x=clamp(dx==null?x:itemX0+dx,W*.24,W*.76);
+      if(item.x<W*.31)send(0);else if(item.x>W*.69)send(1);
     },
     hint:function(){
       if(!item||item.mode!=='fall')return null;
       var side=item.shape===pair[0]?0:1;
-      return{x:W*(side?0.6:0.2),y:H*.8,tap:true};
+      return{x:W*(side?0.7:0.3),y:H*.8,tap:true};
     }
   };
 },
@@ -1548,7 +1552,7 @@ rhythm:function(d){
   /* Rings spawn on the BGM beat grid (100 BPM) and cross the target ring
      exactly on a beat 3 beats later. Calm mint/white only — no flashing
      frame, no saturated yellow, nothing strobing. */
-  var rings=[],lastSpawnBeat=-1,cx=W*.4,cy=H*.47,targetR=W*.155;
+  var rings=[],lastSpawnBeat=-1,cx=W*.5,cy=H*.47,targetR=W*.155;
   var startR=W*.37,endR=W*.095;
   var targetP=(startR-targetR)/(startR-endR);
   var life=(3*BEAT)/targetP; /* crossing lands on the beat */
@@ -1628,9 +1632,9 @@ feed:function(d){
      rounded tip, same outline) stretches out, grabs it, chew + grow.
      Grumpy gray bad bite = dizzy fail. Zero dragging, zero swipe conflict. */
   var fed=0,items=[],spawnT=.2,shakeHead=0,yumT=0,arm=null;
-  var mx=W*.4,my=H*.42;
+  var mx=W*.5,my=H*.42;
   function slimeR(){return Math.min(W*.21,W*.14+fed*W*.007)}
-  var SLOTS=[[.16,.2],[.64,.2],[.13,.45],[.67,.45],[.2,.72],[.6,.72],[.4,.82]];
+  var SLOTS=[[.26,.2],[.74,.2],[.23,.45],[.77,.45],[.3,.72],[.7,.72],[.5,.82]];
   function drawApple(x,y,r){
     ctx.save();ctx.translate(x,y);
     ctx.strokeStyle='#7a4a21';ctx.lineWidth=r*.14;ctx.lineCap='round';
@@ -1798,11 +1802,11 @@ jump:function(d){
   /* tap anywhere: mascot hops over soft bushes and rocks, auto-scrolling.
      Feed opener. All-original scenery: layered mint hills, drifting clouds,
      flower-dotted meadow — no borrowed platformer assets or colors. */
-  var groundY=H*.8,sx=W*.3,sy=groundY,vy=0,grounded=true,obs=[],spawnT=1.1,passed=0,runT=0;
+  var groundY=H*.8,sx=W*.38,sy=groundY,vy=0,grounded=true,obs=[],spawnT=1.1,passed=0,runT=0;
   var landT=0,dust=[],stepT=0,bufferT=0,coyoteT=0;
   function resetRun(){
     sy=groundY;vy=0;grounded=true;passed=0;runT=0;landT=0;bufferT=0;coyoteT=0;
-    dust=[];obs=[{x:W*.72,kind:'bush',counted:false}];spawnT=1.15;
+    dust=[];obs=[{x:W*.8,kind:'bush',counted:false}];spawnT=1.15;
   }
   resetRun();
   function doJump(){grounded=false;coyoteT=0;bufferT=0;vy=-H*1.0;sPop();buzz(14)}
@@ -1934,7 +1938,7 @@ fishing:function(d){
   var FISH_COLORS=['#e8927c','#5fb0c4','#e0a458','#e292a6','#6db98f'];
   function spawnFish(t0,bad){
     var dir=R()<.5?1:-1;
-    var x0=dir>0?rr(W*.12,W*.3):rr(W*.48,W*.66);
+    var x0=dir>0?rr(W*.22,W*.4):rr(W*.58,W*.76);
     fishes.push({x0:x0,dir:dir,t:t0||0,
       dur:Math.max(.85,1.3-d*.07)*rr(.92,1.1),
       peak:H*rr(.18,.26),bad:!!bad,kind:bad?pick(['boot','can']):'fish',
@@ -2074,31 +2078,31 @@ fishing:function(d){
         ctx.ellipse(sp.x,waterY+8,16+sp.t*52,(16+sp.t*52)*.34,0,0,7);ctx.stroke();
       });
       /* dock + mascot holding the net, watching the fish */
-      ctx.fillStyle='#a9743f';rrPath(-10,waterY-12,W*.34,18,8);ctx.fill();
-      ctx.strokeStyle='#6e451f';ctx.lineWidth=3;rrPath(-10,waterY-12,W*.34,18,8);ctx.stroke();
+      ctx.fillStyle='#a9743f';rrPath(-10,waterY-12,W*.44,18,8);ctx.fill();
+      ctx.strokeStyle='#6e451f';ctx.lineWidth=3;rrPath(-10,waterY-12,W*.44,18,8);ctx.stroke();
       ctx.fillStyle='#8a5a30';
-      ctx.fillRect(W*.05,waterY+4,12,H*.1);ctx.fillRect(W*.24,waterY+4,12,H*.1);
+      ctx.fillRect(W*.15,waterY+4,12,H*.1);ctx.fillRect(W*.34,waterY+4,12,H*.1);
       var look=0,best=null;
       fishes.forEach(function(f){if(!f.bad&&(!best||f.t>best.t))best=f});
-      if(best)look=clamp((best.x-W*.16)/(W*.4),-1,1);
-      drawMascot(W*.16,waterY-H*.075,W*.075,caught&&nets.length?'excited':'happy',
+      if(best)look=clamp((best.x-W*.26)/(W*.4),-1,1);
+      drawMascot(W*.26,waterY-H*.075,W*.075,caught&&nets.length?'excited':'happy',
         1+Math.sin(elapsed*3.6)*.045,look);
       /* resting net leaning beside the mascot */
       ctx.strokeStyle='#6e451f';ctx.lineWidth=6;ctx.lineCap='round';
-      ctx.beginPath();ctx.moveTo(W*.23,waterY-H*.02);ctx.lineTo(W*.3,waterY-H*.17);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(W*.33,waterY-H*.02);ctx.lineTo(W*.4,waterY-H*.17);ctx.stroke();
       ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=4;
-      ctx.beginPath();ctx.ellipse(W*.315,waterY-H*.19,W*.045,W*.058,.5,0,7);ctx.stroke();
+      ctx.beginPath();ctx.ellipse(W*.415,waterY-H*.19,W*.045,W*.058,.5,0,7);ctx.stroke();
       /* the fish themselves, mid-leap */
       fishes.forEach(drawFish);
       /* net swoops in on a catch */
       nets.forEach(function(nt){
         var t=nt.t,e=t<.4?t/.4:1-(t-.4)/.6;
-        var nx=nt.x+(W*.3-nt.x)*(1-e)*(1-e)*.35;
+        var nx=nt.x+(W*.4-nt.x)*(1-e)*(1-e)*.35;
         var ny=nt.y-(1-e)*H*.1;
         var nr=W*.13*(0.55+e*.45);
         ctx.save();ctx.globalAlpha=Math.min(1,t*4)*(t>.8?1-(t-.8)/.2:1);
         ctx.strokeStyle='#6e451f';ctx.lineWidth=7;ctx.lineCap='round';
-        ctx.beginPath();ctx.moveTo(nx-nr*.7,ny+nr*.75);ctx.lineTo(W*.24,waterY-H*.05);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(nx-nr*.7,ny+nr*.75);ctx.lineTo(W*.34,waterY-H*.05);ctx.stroke();
         ctx.fillStyle='rgba(255,255,255,.22)';
         ctx.beginPath();ctx.ellipse(nx,ny,nr,nr*.82,-.5,0,7);ctx.fill();
         ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=2;
@@ -2166,7 +2170,7 @@ balloon:function(d){
      Past the zone: balloon wobbles, mascot worried (no flashing).
      Release in the zone = success; exact match = confetti fly-off.
      Hold too long and it pops; too early and it sputters away weakly. */
-  var cx=W*.4,cy=H*.38,padY=H*.875;
+  var cx=W*.5,cy=H*.38,padY=H*.875;
   var size=.16,target=.66,round=0,color=PALETTE[0];
   var phase='ready',phaseT=0,holding=false,flyKind='',squeakT=0,perfects=0,zoneChimed=false;
   function newRound(){
@@ -2252,7 +2256,7 @@ balloon:function(d){
         if(zone)drawShape('star',cx,cy-tr-28,W*.04,'#ffd60a',Math.sin(elapsed*3)*.3);
         /* SIZE GAUGE: green band = release zone, bright core = perfect,
            marker climbs with the balloon; star sits at exact target */
-        var gx=W*.685,gTop=H*.17,gBot=H*.59,gH=gBot-gTop;
+        var gx=W*.79,gTop=H*.17,gBot=H*.59,gH=gBot-gTop;
         function gy(sz){return gBot-clamp((sz-.1)/.95,0,1)*gH}
         ctx.fillStyle='rgba(10,10,24,.42)';
         rrPath(gx-W*.033,gTop-14,W*.066,gH+28,W*.033);ctx.fill();
@@ -2366,10 +2370,10 @@ balloon:function(d){
 },
 landing:function(d){
   /* drag horizontally to steer the parachuting mascot onto the pad */
-  var px=W*.4,tx=W*.4,tx0=tx,py=H*.2,padX=W*.4,landed=0,wind=0,windT=2,state2='fall',landT=0,sway=0;
+  var px=W*.5,tx=W*.5,tx0=tx,py=H*.2,padX=W*.5,landed=0,wind=0,windT=2,state2='fall',landT=0,sway=0;
   function reset(){
-    px=rr(W*.2,W*.6);tx=px;py=H*.18;state2='fall';
-    padX=rr(W*.24,W*.56);
+    px=rr(W*.24,W*.76);tx=px;py=H*.18;state2='fall';
+    padX=rr(W*.3,W*.7);
   }
   reset();
   return{duration:18,target:220,
@@ -2379,7 +2383,7 @@ landing:function(d){
       sway+=dt*2.2;
       if(state2==='fall'){
         px+=(tx-px)*Math.min(1,dt*9)+wind*dt+Math.sin(sway)*W*.02*dt;
-        px=clamp(px,W*.1,W*.7);
+        px=clamp(px,W*.18,W*.82);
         py+=H*(.13+d*.012+landed*.006)*dt;
         if(py>=H*.76){
           py=H*.76;state2='landed';landT=.85;
@@ -2398,7 +2402,7 @@ landing:function(d){
     draw:function(){
       /* clouds */
       ctx.fillStyle='rgba(255,255,255,.75)';
-      [[.18,.24],[.62,.34],[.3,.52]].forEach(function(c,i){
+      [[.28,.24],[.72,.34],[.4,.52]].forEach(function(c,i){
         var cx2=((c[0]*W+elapsed*(10+i*6))%(W*1.2))-W*.1;
         ctx.beginPath();
         ctx.ellipse(cx2,H*c[1],W*.11,H*.028,0,0,7);
@@ -2454,10 +2458,10 @@ landing:function(d){
       drawMascot(0,H*.045,W*.072,mood,state2==='landed'?.85:1+Math.sin(elapsed*4)*.04);
       drawGripDots(0,H*.1);
       ctx.restore();
-      drawDragTrack(W*.14,W*.66,H*.68);
+      drawDragTrack(W*.24,W*.76,H*.68);
     },
     dragStart:function(){tx0=tx},
-    drag:function(x,y,dx){tx=clamp(dx==null?x:tx0+dx,W*.12,W*.68)},
+    drag:function(x,y,dx){tx=clamp(dx==null?x:tx0+dx,W*.22,W*.78)},
     grab:function(x,y){return Math.abs(y-H*.68)<H*.19},
     hint:function(){return{x:px,y:py+H*.05,slide:true,tx:padX}}
   };
@@ -2466,9 +2470,9 @@ flap:function(d){
   /* TAP to flap: winged slime flies through big soft rings.
      Ring center has a star; passing through the middle is the goal,
      clipping the rim is a grumpy bump. No pipes, nothing spiky. */
-  var sx=W*.3,sy=H*.44,vy=0,rings=[],spawnT=.9,passed=0,flapT=0,runT=0;
+  var sx=W*.38,sy=H*.44,vy=0,rings=[],spawnT=.9,passed=0,flapT=0,runT=0;
   function resetRun(){sy=H*.44;vy=0;passed=0;runT=0;flapT=0;spawnT=.9;
-    rings=[{x:W*.78,cy:H*.42,counted:false}]}
+    rings=[{x:W*.86,cy:H*.42,counted:false}]}
   resetRun();
   return{duration:16,target:200,instantTap:true,demoInterval:.42,
     onPlayStart:function(){resetRun()},
@@ -2544,11 +2548,11 @@ flap:function(d){
 rope:function(d){
   /* TAP the rope to drop the swinging star into the bucket.
      A dotted drop line shows exactly where it will fall. */
-  var pivot={x:W*.4,y:H*.15},len=H*.36,phase=rr(0,6),star=null,bucketX=W*.4,
+  var pivot={x:W*.5,y:H*.15},len=H*.36,phase=rr(0,6),star=null,bucketX=W*.5,
       phaseState='swing',fallT=0,caught=0;
   function newRound(){
     phaseState='swing';fallT=0;phase=rr(0,6);
-    bucketX=rr(W*.2,W*.6);
+    bucketX=rr(W*.28,W*.72);
     star={x:pivot.x,y:pivot.y+len,vx:0,vy:0};
   }
   newRound();
@@ -2583,12 +2587,12 @@ rope:function(d){
       /* branch */
       ctx.strokeStyle='#7a4a21';ctx.lineWidth=13;ctx.lineCap='round';
       ctx.beginPath();ctx.moveTo(W*.05,H*.13);
-      ctx.quadraticCurveTo(W*.4,H*.1,W*.72,H*.14);ctx.stroke();
-      [[.14,.1],[.62,.1],[.3,.08]].forEach(function(lf){
+      ctx.quadraticCurveTo(W*.5,H*.1,W*.82,H*.14);ctx.stroke();
+      [[.24,.1],[.72,.1],[.4,.08]].forEach(function(lf){
         ctx.fillStyle='#57c98a';
         ctx.beginPath();ctx.ellipse(W*lf[0],H*lf[1],W*.055,H*.02,-.4,0,7);ctx.fill();
       });
-      drawMascot(W*.13,H*.2,W*.055,'happy',1+Math.sin(elapsed*4)*.05);
+      drawMascot(W*.23,H*.2,W*.055,'happy',1+Math.sin(elapsed*4)*.05);
       /* dotted drop guide */
       if(phaseState==='swing'){
         ctx.save();
@@ -2636,11 +2640,11 @@ rope:function(d){
 cannon:function(d){
   /* HOLD to charge, release to launch the slime from a soft cannon
      onto the target pad. Ghost dots draw the exact flight path. */
-  var ox=W*.17,oy=H*.76,padX=W*.55,padY=H*.8,charge=0,phaseState='ready',
+  var ox=W*.27,oy=H*.76,padX=W*.65,padY=H*.8,charge=0,phaseState='ready',
       phaseT=0,proj=null,landed=0,holding=false;
   function newRound(){
     phaseState='ready';phaseT=0;charge=0;holding=false;proj=null;
-    padX=rr(W*.42,W*.64);
+    padX=rr(W*.52,W*.74);
   }
   newRound();
   function launchVel(p){return{vx:p*W*1.02,vy:-p*H*1.02}}
@@ -2722,7 +2726,7 @@ cannon:function(d){
       ctx.restore();ctx.restore();
       /* charge gauge */
       if(phaseState==='charging'||phaseState==='ready'){
-        var gx2=W*.1,gy2=H*.6,gw=W*.6;
+        var gx2=W*.2,gy2=H*.6,gw=W*.6;
         ctx.fillStyle='rgba(10,10,24,.42)';rrPath(gx2,gy2,gw,20,10);ctx.fill();
         ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=3;rrPath(gx2,gy2,gw,20,10);ctx.stroke();
         /* green band = powers that land on the pad */
@@ -2755,11 +2759,11 @@ cannon:function(d){
       ctx.save();
       ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=14;ctx.shadowOffsetY=holding?2:7;
       ctx.fillStyle=holding?'#a7e8d0':'rgba(255,255,255,.92)';
-      ctx.beginPath();ctx.ellipse(W*.4,H*.9,W*.2,H*.028*padSquash,0,0,7);ctx.fill();
+      ctx.beginPath();ctx.ellipse(W*.5,H*.9,W*.2,H*.028*padSquash,0,0,7);ctx.fill();
       ctx.restore();
       ctx.strokeStyle='rgba(21,21,43,.65)';ctx.lineWidth=3.5;
-      ctx.beginPath();ctx.ellipse(W*.4,H*.9,W*.2,H*.028*padSquash,0,0,7);ctx.stroke();
-      drawShape('triangle',W*.4,H*.9,W*.028,holding?'#1d6b4a':'#e85d75',Math.PI);
+      ctx.beginPath();ctx.ellipse(W*.5,H*.9,W*.2,H*.028*padSquash,0,0,7);ctx.stroke();
+      drawShape('triangle',W*.5,H*.9,W*.028,holding?'#1d6b4a':'#e85d75',Math.PI);
     },
     holdStart:function(){
       if(phaseState!=='ready')return;
@@ -2778,7 +2782,7 @@ cannon:function(d){
       holding=false;
       if(phaseState==='charging'){phaseState='ready';charge=0}
     },
-    hint:function(){return{x:W*.4,y:H*.855,hold:true}},
+    hint:function(){return{x:W*.5,y:H*.855,hold:true}},
     demoRelease:function(){
       return phaseState!=='charging'||Math.abs(predictX(charge)-padX)<W*.06;
     }
@@ -2787,7 +2791,7 @@ cannon:function(d){
 seesaw:function(d){
   /* DRAG sideways to tilt the plank and roll the slime ball into
      the cup at one end. Too fast past the cup = it tumbles off. */
-  var cx=W*.4,cy=H*.6,L=W*.32,s=0,v=0,angle=0,angleT=0,angle0=0,
+  var cx=W*.5,cy=H*.6,L=W*.32,s=0,v=0,angle=0,angleT=0,angle0=0,
       cupS=.82,scored=0,resetT=0;
   function resetBall(){s=0;v=0;angle=0;angleT=0;resetT=0}
   function ballPos(){
@@ -2845,7 +2849,7 @@ seesaw:function(d){
       var p=ballPos();
       drawMascot(p.x,p.y,p.r,Math.abs(v)>.8?'dizzy':'happy',
         clamp(1-Math.abs(v)*.12,.8,1.06));
-      drawDragTrack(W*.14,W*.66,cy+H*.16);
+      drawDragTrack(W*.24,W*.76,cy+H*.16);
       drawGripDots(cx+Math.sin(elapsed*3.1)*W*.24,cy+H*.16);
     },
     dragStart:function(){angle0=angleT},
@@ -2860,7 +2864,7 @@ seesaw:function(d){
 gate:function(d){
   /* TAP to open/close the gate. Let the sheep through to the pen,
      keep the grumpy goat out. One animal at a time, big and clear. */
-  var gateX=W*.46,laneY=H*.62,open=false,gateAnim=0,animal=null,spawnT=.5,passed=0;
+  var gateX=W*.5,laneY=H*.62,open=false,gateAnim=0,animal=null,spawnT=.5,passed=0;
   function spawn(){
     var goat=R()<.42;
     animal={x:-W*.06,kind:goat?'goat':'sheep',state:'walk',t:0,
@@ -2893,9 +2897,9 @@ gate:function(d){
         if(a.kind==='goat'&&a.x>gateX+W*.06&&!a.judged){
           a.judged=true;failHit(gateX+W*.1,laneY-H*.08,true);
         }
-        if(a.x>W*.78){
-          if(a.kind==='sheep'){passed++;addScore(40,W*.66,laneY-H*.16);
-            burst(W*.66,laneY-H*.08,'#ffd60a',18,'star');sCatch();buzz(18)}
+        if(a.x>W*.84){
+          if(a.kind==='sheep'){passed++;addScore(40,W*.7,laneY-H*.16);
+            burst(W*.7,laneY-H*.08,'#ffd60a',18,'star');sCatch();buzz(18)}
           animal=null;spawnT=.35;
         }
       }else if(a.state==='bump'){
@@ -2912,7 +2916,7 @@ gate:function(d){
       ctx.fillStyle='rgba(255,255,255,.35)';
       ctx.fillRect(0,H*.7,W,5);
       for(var fi=0;fi<7;fi++){
-        drawShape('circle',W*(.08+fi*.1),H*(.74+(fi%3)*.07),W*.014,
+        drawShape('circle',W*(.16+fi*.1),H*(.74+(fi%3)*.07),W*.014,
           fi%2?'#ffb3c2':'#fff3b0',0);
       }
       /* fence with a gate gap at the lane */
@@ -2996,7 +3000,7 @@ gate:function(d){
     hint:function(){return{x:gateX,y:laneY}},
     demoReady:function(){
       if(!animal||animal.state!=='walk')return false;
-      if(animal.x<W*.16)return false;
+      if(animal.x<W*.2)return false;
       return (animal.kind==='sheep'&&!open)||(animal.kind==='goat'&&open);
     }
   };
@@ -3006,7 +3010,7 @@ paint:function(d){
      Distractors share the color or the shape, never both. */
   var COLORS=['#e85d75','#5fb0c4','#6db98f','#e0a458','#a79bd1'];
   var prompt=null,options=[],round=0,shakeT=0;
-  var SLOTS=[[.2,.58],[.6,.58],[.2,.79],[.6,.79]];
+  var SLOTS=[[.3,.58],[.7,.58],[.3,.79],[.7,.79]];
   function newRound(){
     round++;
     prompt={color:pick(COLORS),shape:pick(SHAPES)};
@@ -3047,7 +3051,7 @@ paint:function(d){
     update:function(dt){shakeT=Math.max(0,shakeT-dt*2.4)},
     draw:function(){
       /* mascot with a paint splat + thought bubble showing the target */
-      var mx=W*.4,my=H*.34;
+      var mx=W*.5,my=H*.34;
       var headX=mx+(shakeT>0?Math.sin(elapsed*30)*W*.015*shakeT:0);
       ctx.fillStyle='rgba(255,255,255,.95)';
       ctx.beginPath();ctx.ellipse(mx+W*.17,my-H*.13,W*.145,H*.062,0,0,7);ctx.fill();
@@ -3104,7 +3108,7 @@ elevator:function(d){
         p+=speed*dt;
         if(p>=FLOORS-1){p=FLOORS-1;phase='pause';phaseT=0;
           if(target===FLOORS-1){/* reached top = the star floor */}
-          else failHit(W*.4,floorY(FLOORS-1),false)}
+          else failHit(W*.5,floorY(FLOORS-1),false)}
       }else if(phase==='open'){
         door=Math.min(1,door+dt*3);
         if(phaseT>1.15){round++;newRound(false)}
@@ -3114,7 +3118,7 @@ elevator:function(d){
       }
     },
     draw:function(){
-      var sx=W*.4,sw=W*.34;
+      var sx=W*.5,sw=W*.34;
       /* building */
       ctx.fillStyle='rgba(255,255,255,.16)';
       rrPath(sx-sw/2-W*.07,H*.13,sw+W*.14,H*.75,20);ctx.fill();
@@ -3152,30 +3156,30 @@ elevator:function(d){
       /* up arrow while rising */
       if(phase==='rise')
         drawShape('triangle',sx,cy-H*.095,W*.032,'#a7e8d0',0);
-      drawTapButton(W*.4,H*.925,W*.068,'#ff2d55','star');
+      drawTapButton(W*.5,H*.925,W*.068,'#ff2d55','star');
     },
     tap:function(){
       if(phase!=='rise')return;
       var dd=Math.abs(p-target);
       if(dd<.42){
         phase='open';phaseT=0;
-        if(dd<.14){addScore(40,W*.4,floorY(target)-H*.1);sPerfect()}
-        else{addScore(25,W*.4,floorY(target)-H*.1);sGood(combo)}
-        burst(W*.4,floorY(target),'#ffd60a',22,'star');buzz(25);
+        if(dd<.14){addScore(40,W*.5,floorY(target)-H*.1);sPerfect()}
+        else{addScore(25,W*.5,floorY(target)-H*.1);sGood(combo)}
+        burst(W*.5,floorY(target),'#ffd60a',22,'star');buzz(25);
         p=target;
       }else{
         phase='pause';phaseT=0;
-        failHit(W*.4,floorY(Math.round(p)),false);
+        failHit(W*.5,floorY(Math.round(p)),false);
       }
     },
-    hint:function(){return{x:W*.4,y:H*.925}},
+    hint:function(){return{x:W*.5,y:H*.925}},
     demoReady:function(){return phase==='rise'&&p<target&&target-p<.22}
   };
 },
 crane:function(d){
   /* TAP to drop the claw and grab the plush star. */
-  var cx=W*.16,cdir=1,cspeed=W*(.3+d*.05),phase='move',phaseT=0,clawY=H*.24;
-  var SLOTS=[.18,.32,.46,.6],starSlot=3,round=0,grabbed=false;
+  var cx=W*.26,cdir=1,cspeed=W*(.3+d*.05),phase='move',phaseT=0,clawY=H*.24;
+  var SLOTS=[.28,.42,.56,.7],starSlot=3,round=0,grabbed=false;
   var TOYS=['heart','circle','diamond','star'];
   function newRound(first){
     phase='move';phaseT=0;clawY=H*.24;grabbed=false;
@@ -3184,13 +3188,13 @@ crane:function(d){
   }
   newRound(true);
   return{duration:16,target:200,
-    onPlayStart:function(){round=0;cx=W*.16;cdir=1;newRound(true)},
+    onPlayStart:function(){round=0;cx=W*.26;cdir=1;newRound(true)},
     update:function(dt){
       phaseT+=dt;
       if(phase==='move'){
         cx+=cdir*cspeed*dt;
-        if(cx>W*.64){cx=W*.64;cdir=-1}
-        if(cx<W*.14){cx=W*.14;cdir=1}
+        if(cx>W*.74){cx=W*.74;cdir=-1}
+        if(cx<W*.24){cx=W*.24;cdir=1}
       }else if(phase==='drop'){
         clawY+=H*.62*dt;
         if(clawY>=H*.66){clawY=H*.66;phase='close';phaseT=0;
@@ -3209,14 +3213,14 @@ crane:function(d){
     draw:function(){
       /* glass box */
       ctx.fillStyle='rgba(190,230,255,.14)';
-      rrPath(W*.07,H*.16,W*.66,H*.62,22);ctx.fill();
+      rrPath(W*.17,H*.16,W*.66,H*.62,22);ctx.fill();
       ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=4;
-      rrPath(W*.07,H*.16,W*.66,H*.62,22);ctx.stroke();
+      rrPath(W*.17,H*.16,W*.66,H*.62,22);ctx.stroke();
       ctx.fillStyle='rgba(255,255,255,.1)';
-      ctx.beginPath();ctx.moveTo(W*.16,H*.78);ctx.lineTo(W*.34,H*.16);
-      ctx.lineTo(W*.46,H*.16);ctx.lineTo(W*.28,H*.78);ctx.closePath();ctx.fill();
+      ctx.beginPath();ctx.moveTo(W*.26,H*.78);ctx.lineTo(W*.44,H*.16);
+      ctx.lineTo(W*.56,H*.16);ctx.lineTo(W*.38,H*.78);ctx.closePath();ctx.fill();
       /* hanging star decorations */
-      [.16,.3,.55,.66].forEach(function(hx,i){
+      [.26,.4,.65,.76].forEach(function(hx,i){
         var hy=H*(.3+(i%2)*.09)+Math.sin(elapsed*2.4+i*1.6)*5;
         ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=2.5;
         ctx.beginPath();ctx.moveTo(W*hx,H*.17);ctx.lineTo(W*hx,hy);ctx.stroke();
@@ -3240,7 +3244,7 @@ crane:function(d){
       });
       /* rail + carriage + claw */
       ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=6;ctx.lineCap='round';
-      ctx.beginPath();ctx.moveTo(W*.1,H*.2);ctx.lineTo(W*.7,H*.2);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(W*.2,H*.2);ctx.lineTo(W*.8,H*.2);ctx.stroke();
       ctx.fillStyle='#e85d75';rrPath(cx-W*.055,H*.175,W*.11,H*.05,10);ctx.fill();
       ctx.strokeStyle='rgba(21,21,43,.6)';ctx.lineWidth=3;
       rrPath(cx-W*.055,H*.175,W*.11,H*.05,10);ctx.stroke();
@@ -3258,14 +3262,14 @@ crane:function(d){
         drawObj('star',cx,clawY+H*.1,W*.058,'#ffd60a');
         drawHappyFace(cx,clawY+H*.1,W*.032);
       }
-      drawMascot(W*.4,H*.855,W*.055,phase==='lift'&&grabbed?'excited':'happy',
+      drawMascot(W*.5,H*.855,W*.055,phase==='lift'&&grabbed?'excited':'happy',
         1+Math.sin(elapsed*4)*.05);
     },
     tap:function(){
       if(phase!=='move')return;
       phase='drop';phaseT=0;tone(880,.14,'sine',.07,0,520);buzz(10);
     },
-    hint:function(){return{x:W*.4,y:H*.855}},
+    hint:function(){return{x:W*.5,y:H*.855}},
     demoReady:function(){
       return phase==='move'&&Math.abs(cx-W*SLOTS[starSlot])<W*.038;
     }
@@ -3283,7 +3287,7 @@ jumprope:function(d){
       if(air){
         vy+=H*3.1*dt;my+=vy*dt;
         if(my>=0){my=0;vy=0;air=false;
-          burst(W*.4,groundY+W*.07,'rgba(255,255,255,.9)',6)}
+          burst(W*.5,groundY+W*.07,'rgba(255,255,255,.9)',6)}
       }
       if(phase==='trip'){
         if(phaseT>.95)reset();
@@ -3294,22 +3298,22 @@ jumprope:function(d){
       if(!passed&&cyc>Math.PI/2&&cyc<Math.PI){
         passed=true;
         if(-my>H*.045){
-          jumps++;addScore(15,W*.4,groundY-H*.22);
-          burst(W*.4,groundY,'#a7e8d0',12);sGood(combo);buzz(15);
+          jumps++;addScore(15,W*.5,groundY-H*.22);
+          burst(W*.5,groundY,'#a7e8d0',12);sGood(combo);buzz(15);
           period=Math.max(.82,period-.015);
         }else{
           phase='trip';phaseT=0;
-          failHit(W*.4,groundY,true);
+          failHit(W*.5,groundY,true);
         }
       }
       if(cyc<Math.PI/2)passed=false;
     },
     draw:function(){
-      var handY=H*.6,lx=W*.13,rx=W*.67;
+      var handY=H*.6,lx=W*.23,rx=W*.77;
       ctx.fillStyle='rgba(109,185,143,.5)';
-      ctx.beginPath();ctx.ellipse(W*.4,groundY+W*.1,W*.36,H*.045,0,0,7);ctx.fill();
+      ctx.beginPath();ctx.ellipse(W*.5,groundY+W*.1,W*.36,H*.045,0,0,7);ctx.fill();
       var s=Math.sin(theta),c=Math.cos(theta);
-      var ctrlY=handY+s*H*.3,ctrlX=W*.4+c*W*.06;
+      var ctrlY=handY+s*H*.3,ctrlX=W*.5+c*W*.06;
       function rope(){
         ctx.strokeStyle=phase==='trip'?'#c9a0a8':'#e85d75';
         ctx.lineWidth=7;ctx.lineCap='round';
@@ -3327,16 +3331,16 @@ jumprope:function(d){
       drawMascot(rx,groundY,W*.062,'happy',1+Math.cos(elapsed*6)*.06);
       /* jumper */
       var squash=air?1.12:(phase==='trip'?.8:1+Math.sin(elapsed*7)*.05);
-      drawMascot(W*.4,groundY+my,W*.085,
+      drawMascot(W*.5,groundY+my,W*.085,
         phase==='trip'?'dizzy':(air?'excited':'happy'),squash);
       if(s>=0)rope(); /* in front at the feet */
-      if(phase==='swing'&&!air)drawButtonRing(W*.4,groundY,W*.12);
+      if(phase==='swing'&&!air)drawButtonRing(W*.5,groundY,W*.12);
     },
     tap:function(){
       if(phase!=='swing'||air)return;
       air=true;vy=-H*.92;tone(620,.12,'sine',.08,0,980);buzz(10);
     },
-    hint:function(){return{x:W*.4,y:groundY}},
+    hint:function(){return{x:W*.5,y:groundY}},
     demoReady:function(){
       if(phase!=='swing'||air)return false;
       var cyc=((theta%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
@@ -3358,7 +3362,7 @@ photo:function(d){
   function newRound(){
     base=rr(0,CYCLE);
     slimes=[0,1,2].map(function(i){
-      return{x:W*(.2+i*.2),r:W*(i===1?.1:.086),
+      return{x:W*(.3+i*.2),r:W*(i===1?.1:.086),
         acc:['star','heart','diamond'][i],accColor:PALETTE[i*2]};
     });
   }
@@ -3382,12 +3386,12 @@ photo:function(d){
     draw:function(){
       /* backdrop curtain */
       ctx.fillStyle='rgba(255,255,255,.14)';
-      rrPath(W*.08,H*.2,W*.64,H*.44,24);ctx.fill();
+      rrPath(W*.18,H*.2,W*.64,H*.44,24);ctx.fill();
       ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=3.5;
-      rrPath(W*.08,H*.2,W*.64,H*.44,24);ctx.stroke();
+      rrPath(W*.18,H*.2,W*.64,H*.44,24);ctx.stroke();
       for(var i=0;i<7;i++){
         ctx.fillStyle='rgba(255,255,255,.1)';
-        ctx.fillRect(W*(.1+i*.09),H*.2,W*.035,H*.44);
+        ctx.fillRect(W*(.2+i*.09),H*.2,W*.035,H*.44);
       }
       var ready=allOpen();
       slimes.forEach(function(s,i){
@@ -3416,12 +3420,12 @@ photo:function(d){
       });
       if(ready){
         ctx.strokeStyle='rgba(134,239,172,.95)';ctx.lineWidth=5;
-        rrPath(W*.08,H*.2,W*.64,H*.44,24);ctx.stroke();
-        drawShape('star',W*.4,H*.16,W*.04,'#ffd60a',Math.sin(elapsed*4)*.3);
+        rrPath(W*.18,H*.2,W*.64,H*.44,24);ctx.stroke();
+        drawShape('star',W*.5,H*.16,W*.04,'#ffd60a',Math.sin(elapsed*4)*.3);
       }
       /* camera frame corners */
       ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=6;ctx.lineCap='round';
-      [[.1,.22,1,1],[.7,.22,-1,1],[.1,.62,1,-1],[.7,.62,-1,-1]].forEach(function(cn){
+      [[.2,.22,1,1],[.8,.22,-1,1],[.2,.62,1,-1],[.8,.62,-1,-1]].forEach(function(cn){
         ctx.beginPath();
         ctx.moveTo(W*cn[0]+cn[2]*W*.07,H*cn[1]);
         ctx.lineTo(W*cn[0],H*cn[1]);
@@ -3429,7 +3433,7 @@ photo:function(d){
       });
       /* shutter button + approach ring: fills up to the good moment,
          then the button pulses gently while every eye is open */
-      var bx=W*.4,by=H*.8,br=W*.085*(ready?1+Math.sin(elapsed*6)*.07:1);
+      var bx=W*.5,by=H*.8,br=W*.085*(ready?1+Math.sin(elapsed*6)*.07:1);
       ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=7;ctx.lineCap='round';
       ctx.beginPath();ctx.arc(bx,by,W*.118,0,7);ctx.stroke();
       ctx.strokeStyle=ready?'#4ade80':'#ffd60a';ctx.lineWidth=7;
@@ -3450,8 +3454,8 @@ photo:function(d){
       /* generous: a tap just before/after the window still counts */
       if(c>=WIN0-.3&&c<WIN1+.3){
         flashT=1;round++;
-        addScore(30,W*.4,H*.34);
-        burst(W*.4,H*.42,'#ffd60a',26,'heart');sPerfect();buzz(30);
+        addScore(30,W*.5,H*.34);
+        burst(W*.5,H*.42,'#ffd60a',26,'heart');sPerfect();buzz(30);
         newRound();
       }else{
         flashT=.5;
@@ -3462,7 +3466,7 @@ photo:function(d){
     },
     /* demo blob watches the ring fill, then taps inside the window */
     hint:function(){
-      return allOpen()?{x:W*.4,y:H*.8}:{x:W*.4,y:H*.8,watch:true};
+      return allOpen()?{x:W*.5,y:H*.8}:{x:W*.5,y:H*.8,watch:true};
     },
     demoReady:function(){
       var c=cyc();
@@ -3472,8 +3476,8 @@ photo:function(d){
 },
 pendulum:function(d){
   /* TAP to release the swinging ball into the cup. */
-  var px=W*.4,py=H*.23,L=H*.34,amp=.85,omega=2.15+d*.18,t=rr(0,3);
-  var phase='swing',bx=0,by=0,vx=0,vy=0,cupX=W*.55,round=0,phaseT=0;
+  var px=W*.5,py=H*.23,L=H*.34,amp=.85,omega=2.15+d*.18,t=rr(0,3);
+  var phase='swing',bx=0,by=0,vx=0,vy=0,cupX=W*.65,round=0,phaseT=0;
   function ballPos(){
     var th=amp*Math.sin(omega*t);
     return{x:px+L*Math.sin(th),y:py+L*Math.cos(th),th:th,
@@ -3495,10 +3499,10 @@ pendulum:function(d){
     for(var k=0;k<24;k++){
       var saveT=t;t=rr(0,Math.PI*2/omega);
       var lx=predictLand();t=saveT;
-      if(lx>W*.16&&lx<W*.64){cupX=lx;break}
-      cupX=W*.55;
+      if(lx>W*.26&&lx<W*.74){cupX=lx;break}
+      cupX=W*.65;
     }
-    if(first)cupX=W*.55;
+    if(first)cupX=W*.65;
   }
   newRound(true);
   return{duration:16,target:200,
@@ -3549,10 +3553,10 @@ pendulum:function(d){
       drawShape('star',cupX,cupY+ch*.55,W*.034,'#ffd60a',Math.sin(elapsed*4)*.2);
       /* floor */
       ctx.fillStyle='rgba(255,255,255,.25)';
-      rrPath(W*.06,cupY+ch+8,W*.68,8,4);ctx.fill();
+      rrPath(W*.16,cupY+ch+8,W*.68,8,4);ctx.fill();
       /* predicted landing marker while swinging */
       if(phase==='swing'){
-        var lx2=clamp(predictLand(),W*.08,W*.72);
+        var lx2=clamp(predictLand(),W*.18,W*.82);
         var aligned=Math.abs(lx2-cupX)<W*.09;
         ctx.strokeStyle=aligned?'#a7e8d0':'rgba(255,255,255,.7)';
         ctx.lineWidth=aligned?5:3.5;
@@ -3571,7 +3575,7 @@ pendulum:function(d){
       bx=b.x;by=b.y;vx=L*b.dth*Math.cos(b.th);vy=-L*b.dth*Math.sin(b.th);
       phase='fly';phaseT=0;tone(700,.12,'sine',.08,0,1050);buzz(10);
     },
-    hint:function(){return{x:W*.4,y:H*.62,landX:predictLand(),cupX:cupX}},
+    hint:function(){return{x:W*.5,y:H*.62,landX:predictLand(),cupX:cupX}},
     demoReady:function(){
       if(phase!=='swing')return false;
       var saveT=t;t+=.11; /* demo press lands ~.11 game-seconds later */
@@ -3582,13 +3586,13 @@ pendulum:function(d){
 },
 umbrella:function(d){
   /* DRAG the umbrella sideways to shield the walking slime from rain. */
-  var ux=W*.4,ux0=ux,mx=W*.4,mt=0,wet=0,scoreT=0,shakeT=0;
+  var ux=W*.5,ux0=ux,mx=W*.5,mt=0,wet=0,scoreT=0,shakeT=0;
   function cloudX(){return mx+Math.sin(mt*.75)*W*.15}
   return{duration:16,target:180,
-    onPlayStart:function(){ux=W*.4;mx=W*.4;mt=0;wet=0;scoreT=0},
+    onPlayStart:function(){ux=W*.5;mx=W*.5;mt=0;wet=0;scoreT=0},
     update:function(dt){
       mt+=dt;shakeT=Math.max(0,shakeT-dt*2);
-      mx=W*.4+Math.sin(mt*.42)*W*.2;
+      mx=W*.5+Math.sin(mt*.42)*W*.2;
       var raining=Math.abs(cloudX()-mx)<W*.13;
       var shielded=Math.abs(ux-mx)<W*.1;
       if(raining&&shielded){
@@ -3605,7 +3609,7 @@ umbrella:function(d){
       var shielded=Math.abs(ux-mx)<W*.1;
       /* puddle ground */
       ctx.fillStyle='rgba(95,176,196,.55)';
-      ctx.beginPath();ctx.ellipse(W*.4,H*.845,W*.36,H*.04,0,0,7);ctx.fill();
+      ctx.beginPath();ctx.ellipse(W*.5,H*.845,W*.36,H*.04,0,0,7);ctx.fill();
       /* rain */
       ctx.strokeStyle='rgba(165,220,255,.85)';ctx.lineWidth=3.5;ctx.lineCap='round';
       ctx.beginPath();
@@ -3647,10 +3651,10 @@ umbrella:function(d){
       }
       if(raining&&shielded)
         drawShape('star',ux,H*.4,W*.035,'#ffd60a',Math.sin(elapsed*4)*.3);
-      drawDragTrack(W*.16,W*.64,H*.8);
+      drawDragTrack(W*.26,W*.74,H*.8);
     },
     dragStart:function(){ux0=ux},
-    drag:function(x,y,dx){ux=clamp(dx==null?x:ux0+dx,W*.14,W*.66)},
+    drag:function(x,y,dx){ux=clamp(dx==null?x:ux0+dx,W*.24,W*.76)},
     /* no grab lock: horizontal drag = umbrella, but a clearly
        vertical flick anywhere (even in the play area) = feed swipe */
     grab:function(){return false},
@@ -3659,12 +3663,12 @@ umbrella:function(d){
 },
 magnet:function(d){
   /* DRAG the magnet sideways: coins fly to it, trash cans must not touch. */
-  var mx=W*.4,mx0=mx,items=[],spawnT=.4,trashT=1.6;
+  var mx=W*.5,mx0=mx,items=[],spawnT=.4,trashT=1.6;
   function spawn(trash){
-    items.push({x:rr(W*.14,W*.66),y:-30,vy:H*rr(.24,.32),trash:trash,rot:rr(0,6),vx:0});
+    items.push({x:rr(W*.18,W*.82),y:-30,vy:H*rr(.24,.32),trash:trash,rot:rr(0,6),vx:0});
   }
   return{duration:15,target:200,
-    onPlayStart:function(){mx=W*.4;items=[];spawnT=.4;trashT=1.8},
+    onPlayStart:function(){mx=W*.5;items=[];spawnT=.4;trashT=1.8},
     update:function(dt){
       spawnT-=dt;trashT-=dt;
       if(spawnT<=0){spawnT=Math.max(.42,.78-d*.05);spawn(false)}
@@ -3692,7 +3696,7 @@ magnet:function(d){
       }
     },
     draw:function(){
-      drawDragTrack(W*.16,W*.64,H*.845);
+      drawDragTrack(W*.26,W*.74,H*.845);
       /* attraction field */
       ctx.strokeStyle='rgba(255,214,10,.4)';ctx.lineWidth=3.5;
       ctx.setLineDash([7,11]);ctx.lineDashOffset=-elapsed*22;
@@ -3727,7 +3731,7 @@ magnet:function(d){
       drawGripDots(mx,H*.845);
     },
     dragStart:function(){mx0=mx},
-    drag:function(x,y,dx){mx=clamp(dx==null?x:mx0+dx,W*.15,W*.65)},
+    drag:function(x,y,dx){mx=clamp(dx==null?x:mx0+dx,W*.25,W*.75)},
     grab:function(x,y){return y>H*.55},
     hint:function(){
       var coin=null,trash=null;
@@ -3735,9 +3739,9 @@ magnet:function(d){
         if(it.trash){if(!trash||it.y>trash.y)trash=it}
         else if(!coin||it.y>coin.y)coin=it;
       });
-      var tx=coin?coin.x:W*.4;
+      var tx=coin?coin.x:W*.5;
       if(trash&&trash.y>H*.45&&Math.abs(trash.x-mx)<W*.16)
-        tx=clamp(mx+(mx<trash.x?-W*.24:W*.24),W*.15,W*.65);
+        tx=clamp(mx+(mx<trash.x?-W*.24:W*.24),W*.25,W*.75);
       return{x:mx,y:H*.845,slide:true,tx:tx,
         trashX:trash?trash.x:null,trashY:trash?trash.y:null};
     }
@@ -3749,17 +3753,17 @@ spotlight:function(d){
      Gesture zones: a finger starting INSIDE the light circle owns
      the drag (vertical moves included, never switches games); a
      vertical swipe starting OUTSIDE the circle switches games. */
-  var lx=W*.4,ly=H*.5,lx0=lx,ly0=ly,tx=null,ty=null,owned=false;
+  var lx=W*.5,ly=H*.5,lx0=lx,ly0=ly,tx=null,ty=null,owned=false;
   var LR=W*.26; /* light circle radius = the drag zone */
-  var star={x:W*.55,y:H*.38},decoys=[],found=0,shakeT=0,shakeI=-1;
+  var star={x:W*.65,y:H*.38},decoys=[],found=0,shakeT=0,shakeI=-1;
   function newRound(first){
-    star=first?{x:W*.56,y:H*.36}
-      :{x:rr(W*.16,W*.64),y:rr(H*.24,H*.72)};
+    star=first?{x:W*.66,y:H*.36}
+      :{x:rr(W*.2,W*.8),y:rr(H*.24,H*.72)};
     decoys=[];
     var kinds=['tree','apple','fish'];
     for(var i=0;i<3;i++){
       var dx2,dy2,guard=0;
-      do{dx2=rr(W*.16,W*.64);dy2=rr(H*.26,H*.72);guard++}
+      do{dx2=rr(W*.2,W*.8);dy2=rr(H*.26,H*.72);guard++}
       while(dist(dx2,dy2,star.x,star.y)<W*.24&&guard<30);
       decoys.push({x:dx2,y:dy2,kind:kinds[i]});
     }
@@ -3768,7 +3772,7 @@ spotlight:function(d){
   newRound(true);
   function revealed(){return dist(lx,ly,star.x,star.y)<W*.21}
   return{duration:18,target:180,demoInterval:1.4,
-    onPlayStart:function(){lx=W*.4;ly=H*.5;found=0;newRound(true)},
+    onPlayStart:function(){lx=W*.5;ly=H*.5;found=0;newRound(true)},
     update:function(dt){
       shakeT=Math.max(0,shakeT-dt*2.4);
       if(tx!=null){
@@ -3779,9 +3783,9 @@ spotlight:function(d){
     draw:function(){
       /* night garden under the dark */
       ctx.fillStyle='rgba(109,185,143,.4)';
-      ctx.beginPath();ctx.ellipse(W*.4,H*.88,W*.42,H*.09,0,0,7);ctx.fill();
+      ctx.beginPath();ctx.ellipse(W*.5,H*.88,W*.42,H*.09,0,0,7);ctx.fill();
       for(var i=0;i<14;i++){
-        var fx=(i*97)%(W*.72)+W*.05,fy=H*(.3+((i*61)%55)/100);
+        var fx=(i*97)%(W*.84)+W*.08,fy=H*(.3+((i*61)%55)/100);
         drawShape('circle',fx,fy,5,PALETTE[i%PALETTE.length],0);
       }
       decoys.forEach(function(dc,i){
@@ -3853,8 +3857,8 @@ spotlight:function(d){
       owned=dist(x,y,lx,ly)<=LR*1.12;
     },
     drag:function(x,y,dx,dy){
-      if(dx==null){lx=clamp(x,W*.12,W*.68);ly=clamp(y,H*.2,H*.78)}
-      else if(owned){lx=clamp(lx0+dx,W*.12,W*.68);ly=clamp(ly0+dy,H*.2,H*.78)}
+      if(dx==null){lx=clamp(x,W*.16,W*.84);ly=clamp(y,H*.2,H*.78)}
+      else if(owned){lx=clamp(lx0+dx,W*.16,W*.84);ly=clamp(ly0+dy,H*.2,H*.78)}
     },
     tapTo:function(x,y){
       if(revealed()&&dist(x,y,star.x,star.y)<W*.14){
@@ -3868,7 +3872,7 @@ spotlight:function(d){
           shakeT=1;shakeI=i;failHit(dc.x,dc.y,false);return;
         }
       }
-      tx=clamp(x,W*.12,W*.68);ty=clamp(y,H*.2,H*.78);sDrag();
+      tx=clamp(x,W*.16,W*.84);ty=clamp(y,H*.2,H*.78);sDrag();
     },
     /* only a finger starting inside the light circle owns the
        gesture; outside it, vertical swipes switch games as usual */
@@ -3890,13 +3894,13 @@ iceslide:function(d){
      The slime starts center-left with comfortable pull room (never
      jammed against the left edge), the grab zone around it is big,
      and a vertical swipe on the background switches games easily. */
-  var startX=W*.34,sx=startX,targetX=W*.6,phase='ready',phaseT=0;
+  var startX=W*.44,sx=startX,targetX=W*.7,phase='ready',phaseT=0;
   var vel=0,pull=0,pullBase=0,dragging=false,demoArmed=false,round=0,owned=false;
   var FRIC=W*.92,iceY=H*.68,K=7.5,ZONE=W*.095;
   function newRound(first){
     sx=startX;vel=0;pull=0;phase='ready';phaseT=0;
     dragging=false;demoArmed=false;
-    targetX=first?W*.6:rr(W*.52,W*.66);
+    targetX=first?W*.7:rr(W*.62,W*.76);
   }
   newRound(true);
   function grabZone(x,y){
@@ -3904,7 +3908,7 @@ iceslide:function(d){
   }
   function stopX(){ /* where the current pull would come to rest */
     var v=pull*K;
-    return clamp(sx+v*v/(2*FRIC),W*.08,W*.74);
+    return clamp(sx+v*v/(2*FRIC),W*.18,W*.84);
   }
   function launch(v){
     vel=clamp(v,0,W*1.35);phase='slide';phaseT=0;dragging=false;
@@ -3927,20 +3931,20 @@ iceslide:function(d){
         sx+=vel*dt;
         var dec=FRIC*dt;
         vel=vel<=dec?0:vel-dec;
-        if(sx>W*.74){sx=W*.74;vel=0}
+        if(sx>W*.84){sx=W*.84;vel=0}
         if(vel===0)judge();
       }else if(phase==='pause'&&phaseT>1.05){round++;newRound(false)}
     },
     draw:function(){
       /* snowy hills, pines and a soft sun above the rink */
-      drawShape('circle',W*.62,H*.24,W*.07,'#ffe9a8',0);
+      drawShape('circle',W*.72,H*.24,W*.07,'#ffe9a8',0);
       ctx.fillStyle='rgba(230,245,255,.5)';
-      ctx.beginPath();ctx.ellipse(W*.16,H*.56,W*.3,H*.09,0,Math.PI,0);ctx.fill();
-      ctx.beginPath();ctx.ellipse(W*.62,H*.58,W*.34,H*.11,0,Math.PI,0);ctx.fill();
-      drawObj('tree',W*.14,H*.44,W*.07,'#57a773');
-      drawObj('tree',W*.24,H*.48,W*.052,'#6db98f');
-      drawObj('tree',W*.64,H*.42,W*.062,'#57a773');
-      drawCloud(W*.34,H*.26,W*.07,'rgba(255,255,255,.85)');
+      ctx.beginPath();ctx.ellipse(W*.26,H*.56,W*.3,H*.09,0,Math.PI,0);ctx.fill();
+      ctx.beginPath();ctx.ellipse(W*.72,H*.58,W*.34,H*.11,0,Math.PI,0);ctx.fill();
+      drawObj('tree',W*.24,H*.44,W*.07,'#57a773');
+      drawObj('tree',W*.34,H*.48,W*.052,'#6db98f');
+      drawObj('tree',W*.74,H*.42,W*.062,'#57a773');
+      drawCloud(W*.44,H*.26,W*.07,'rgba(255,255,255,.85)');
       ctx.fillStyle='rgba(255,255,255,.8)';
       for(var si2=0;si2<18;si2++){
         var snx=(si2*67+elapsed*22)%(W*.8),sny=H*(.18+((si2*41+elapsed*30)%38)/100);
@@ -3950,9 +3954,9 @@ iceslide:function(d){
       var ig=ctx.createLinearGradient(0,iceY-H*.06,0,iceY+H*.13);
       ig.addColorStop(0,'rgba(210,240,255,.95)');
       ig.addColorStop(1,'rgba(140,200,235,.9)');
-      ctx.fillStyle=ig;rrPath(W*.04,iceY-H*.055,W*.72,H*.185,26);ctx.fill();
+      ctx.fillStyle=ig;rrPath(W*.14,iceY-H*.055,W*.72,H*.185,26);ctx.fill();
       ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=3.5;
-      rrPath(W*.04,iceY-H*.055,W*.72,H*.185,26);ctx.stroke();
+      rrPath(W*.14,iceY-H*.055,W*.72,H*.185,26);ctx.stroke();
       ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=3;ctx.lineCap='round';
       for(var i=0;i<5;i++){
         var ly2=iceY+H*(.01+i*.024);
@@ -4081,7 +4085,7 @@ iceslide:function(d){
 pour:function(d){
   /* HOLD to pour juice, release at the star line on the cup. */
   var fill=.04,target=.62,phase='ready',phaseT=0,holding=false,round=0;
-  var cupX=W*.42,cupTop=H*.44,cupBot=H*.78,cupW=W*.3;
+  var cupX=W*.5,cupTop=H*.44,cupBot=H*.78,cupW=W*.3;
   var COLORS=['#f59e4c','#e85d75','#a79bd1','#6db98f'];
   function newRound(first){
     fill=.04;phase='ready';phaseT=0;holding=false;
@@ -4114,7 +4118,7 @@ pour:function(d){
       var inZone=Math.abs(fill-target)<=.09;
       /* pitcher, tilts while pouring */
       ctx.save();
-      ctx.translate(W*.24,H*.3);ctx.rotate(holding?.62:.18);
+      ctx.translate(W*.34,H*.3);ctx.rotate(holding?.62:.18);
       ctx.fillStyle='rgba(210,240,255,.9)';
       rrPath(-W*.085,-H*.075,W*.17,H*.15,18);ctx.fill();
       ctx.strokeStyle='rgba(21,21,43,.6)';ctx.lineWidth=3.5;
@@ -4128,15 +4132,15 @@ pour:function(d){
       ctx.beginPath();ctx.moveTo(W*.07,-H*.07);ctx.lineTo(W*.135,-H*.045);
       ctx.lineTo(W*.07,-H*.02);ctx.closePath();ctx.fill();ctx.stroke();
       ctx.restore();
-      drawMascot(W*.16,H*.47,W*.058,holding?'yum':'happy',
+      drawMascot(W*.26,H*.47,W*.058,holding?'yum':'happy',
         holding?.92:1+Math.sin(elapsed*4)*.04,1);
       /* stream */
       if(holding&&phase==='ready'){
         ctx.strokeStyle=color;ctx.lineWidth=9;ctx.lineCap='round';
-        ctx.beginPath();ctx.moveTo(W*.375,H*.335);
+        ctx.beginPath();ctx.moveTo(W*.475,H*.335);
         ctx.quadraticCurveTo(cupX,H*.36,cupX,cupTop+6);ctx.stroke();
         ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=3;
-        ctx.beginPath();ctx.moveTo(W*.375,H*.335);
+        ctx.beginPath();ctx.moveTo(W*.475,H*.335);
         ctx.quadraticCurveTo(cupX,H*.36,cupX,cupTop+6);ctx.stroke();
         for(var i=0;i<3;i++){
           var bp=(elapsed*2.2+i*.33)%1;
@@ -4182,7 +4186,7 @@ pour:function(d){
         ctx.beginPath();ctx.ellipse(cupX,cupBot+H*.035,cupW*.75,H*.028,0,0,7);
         ctx.fill();
       }
-      drawPressPad(W*.4,H*.9,holding,color);
+      drawPressPad(W*.5,H*.9,holding,color);
     },
     holdStart:function(){
       if(phase!=='ready'||holding)return;
@@ -4195,7 +4199,7 @@ pour:function(d){
     },
     holdCancel:function(){holding=false},
     cleanup:function(){holding=false},
-    hint:function(){return{x:W*.4,y:H*.855,hold:true}},
+    hint:function(){return{x:W*.5,y:H*.855,hold:true}},
     demoRelease:function(){return phase!=='ready'||fill>=target}
   };
 },
@@ -4227,15 +4231,15 @@ spring:function(d){
           ?groundY+(apexY-groundY)*Math.sin(t2*Math.PI)
           :apexY+(endY-apexY)*Math.pow((t2-.5)*2,2);
         if(t2>=1){phase='pause';phaseT=0;
-          if(landed){burst(W*.4,platY,'#ffd60a',24,'star');sCatch();buzz(25)}
-          else failHit(W*.4,groundY-H*.06,false)}
+          if(landed){burst(W*.5,platY,'#ffd60a',24,'star');sCatch();buzz(25)}
+          else failHit(W*.5,groundY-H*.06,false)}
       }else if(phase==='pause'&&phaseT>1.05){round++;newRound(false)}
     },
     draw:function(){
-      var cx=W*.4;
-      drawCloud(W*.16,H*.3,W*.06,'rgba(255,255,255,.55)');
-      drawCloud(W*.64,H*.58,W*.07,'rgba(255,255,255,.45)');
-      drawCloud(W*.2,H*.62,W*.05,'rgba(255,255,255,.4)');
+      var cx=W*.5;
+      drawCloud(W*.26,H*.3,W*.06,'rgba(255,255,255,.55)');
+      drawCloud(W*.74,H*.58,W*.07,'rgba(255,255,255,.45)');
+      drawCloud(W*.3,H*.62,W*.05,'rgba(255,255,255,.4)');
       /* star platform */
       ctx.fillStyle='#57a773';rrPath(cx-W*.2,platY+W*.045,W*.4,H*.03,12);ctx.fill();
       ctx.strokeStyle='rgba(21,21,43,.55)';ctx.lineWidth=3;
@@ -4280,7 +4284,7 @@ spring:function(d){
       drawMascot(cx,my,W*.072,
         phase==='pause'?(landed?'excited':'dizzy'):(holding?'yum':'happy'),
         holding?.78:1+Math.sin(elapsed*4)*.04);
-      drawPressPad(W*.4,H*.945,holding,'#57a773');
+      drawPressPad(W*.5,H*.945,holding,'#57a773');
     },
     holdStart:function(){
       if(phase!=='ready'||holding)return;
@@ -4298,11 +4302,11 @@ spring:function(d){
       }
       phase='fly';phaseT=0;flyY=groundY;
       tone(523,.2,'sine',.09,0,1046);buzz(16);
-      function cx0(){return W*.4}
+      function cx0(){return W*.5}
     },
     holdCancel:function(){holding=false},
     cleanup:function(){holding=false},
-    hint:function(){return{x:W*.4,y:H*.9,hold:true}},
+    hint:function(){return{x:W*.5,y:H*.9,hold:true}},
     demoRelease:function(){return phase!=='ready'||charge>=needed()-.005}
   };
 },
@@ -4311,7 +4315,7 @@ archery:function(d){
      moving target. Dotted line shows the arrow's path. */
   var holding=false,aimT=0,phase='ready',phaseT=0,round=0;
   var targetY=H*.45,targetDir=1,arrow=null,stuckT=0;
-  var bowX=W*.17,bowY=H*.58,targX=W*.62;
+  var bowX=W*.27,bowY=H*.58,targX=W*.72;
   function aimAngle(){return Math.sin(aimT*1.9)*.62-.08}
   function predictY(){
     var a=aimAngle(),x=bowX+W*.06,y=bowY;
@@ -4345,7 +4349,7 @@ archery:function(d){
           else if(dd<W*.105){addScore(26,targX,targetY-H*.1);sGood(combo);
             burst(targX,targetY,'#a7e8d0',16);buzz(20)}
           else failHit(targX,arrow.y,false);
-        }else if(arrow.x>W*.78||arrow.y>H*.92){
+        }else if(arrow.x>W*.88||arrow.y>H*.92){
           phase='pause';phaseT=0;failHit(arrow.x,arrow.y,false);
         }
       }else if(phase==='pause'&&phaseT>1.05){round++;newRound()}
@@ -4353,7 +4357,7 @@ archery:function(d){
     draw:function(){
       /* target on a stand */
       ctx.fillStyle='rgba(109,185,143,.5)';
-      ctx.beginPath();ctx.ellipse(W*.4,H*.865,W*.36,H*.035,0,0,7);ctx.fill();
+      ctx.beginPath();ctx.ellipse(W*.5,H*.865,W*.36,H*.035,0,0,7);ctx.fill();
       ctx.strokeStyle='#8a5a2e';ctx.lineWidth=11;ctx.lineCap='round';
       ctx.beginPath();ctx.moveTo(targX,targetY+W*.1);
       ctx.lineTo(targX-W*.07,H*.84);ctx.moveTo(targX,targetY+W*.1);
@@ -4377,7 +4381,7 @@ archery:function(d){
         }
       }
       /* mascot archer + bow */
-      drawMascot(W*.14,H*.72,W*.068,holding?'yum':'happy',
+      drawMascot(W*.24,H*.72,W*.068,holding?'yum':'happy',
         holding?.92:1+Math.sin(elapsed*4)*.04,1);
       ctx.save();ctx.translate(bowX,bowY);ctx.rotate(a);
       ctx.strokeStyle='#8a5a2e';ctx.lineWidth=8;ctx.lineCap='round';
@@ -4410,7 +4414,7 @@ archery:function(d){
         ctx.lineTo(-W*.11,0);ctx.lineTo(-W*.125,W*.03);ctx.closePath();ctx.fill();
         ctx.restore();
       }
-      drawPressPad(W*.4,H*.92,holding,'#e85d75');
+      drawPressPad(W*.5,H*.92,holding,'#e85d75');
     },
     holdStart:function(){
       if(phase!=='ready'||holding)return;
@@ -4428,7 +4432,7 @@ archery:function(d){
     },
     holdCancel:function(){holding=false},
     cleanup:function(){holding=false},
-    hint:function(){return{x:W*.4,y:H*.875,hold:true}},
+    hint:function(){return{x:W*.5,y:H*.875,hold:true}},
     demoRelease:function(){
       if(phase!=='ready')return true;
       /* target keeps moving while the arrow flies (~.24s) */
@@ -4441,7 +4445,7 @@ dive:function(d){
   /* HOLD to dive, release to rise. Swim through the rings,
      dodge the grumpy jellyfish. Side-scrolling. */
   var y=H*.5,vy=0,holding=false,rings=[],jellies=[],spawnT=1.1,jellyT=3.2;
-  var mx=W*.3,scroll=0;
+  var mx=W*.38,scroll=0;
   function nextTargetY(){
     var best=null;
     rings.forEach(function(r){if(!r.judged&&r.x>mx-W*.05&&(!best||r.x<best.x))best=r});
@@ -4458,10 +4462,10 @@ dive:function(d){
       y=clamp(y+vy*dt,H*.2,H*.8);
       spawnT-=dt;jellyT-=dt;
       if(spawnT<=0){spawnT=2.15;
-        rings.push({x:W*.82,y:rr(H*.3,H*.68),judged:false})}
+        rings.push({x:W*.9,y:rr(H*.3,H*.68),judged:false})}
       if(jellyT<=0){jellyT=rr(3.6,5);
         var ry=rings.length?rings[rings.length-1].y:H*.5;
-        jellies.push({x:W*.82,y:clamp(ry+(R()<.5?-1:1)*H*.26,H*.24,H*.76),
+        jellies.push({x:W*.9,y:clamp(ry+(R()<.5?-1:1)*H*.26,H*.24,H*.76),
           ph:rr(0,6)})}
       var speed=W*(.3+d*.02);
       for(var i=rings.length-1;i>=0;i--){
@@ -4549,7 +4553,7 @@ dive:function(d){
       ctx.translate(-mx,-y);
       drawMascot(mx,y,W*.068,holding?'yum':'happy',1.06,1);
       ctx.restore();
-      drawPressPad(W*.4,H*.93,holding,'#5fb0c4');
+      drawPressPad(W*.5,H*.93,holding,'#5fb0c4');
     },
     holdStart:function(){holding=true;buzz(8)},
     holdEnd:function(){holding=false},
@@ -4557,7 +4561,7 @@ dive:function(d){
     cleanup:function(){holding=false},
     hint:function(){
       var jl=jellies.filter(function(q){return q.x>mx})[0];
-      return{x:W*.4,y:H*.885,hold:true,my:y,ty:nextTargetY(),
+      return{x:W*.5,y:H*.885,hold:true,my:y,ty:nextTargetY(),
         jellyX:jl?jl.x:null,jellyY:jl?jl.y:null};
     },
     demoRelease:function(){return y>=nextTargetY()-H*.01}
@@ -4565,7 +4569,7 @@ dive:function(d){
 },
 lanes:function(d){
   /* TAP left / right half to switch lanes: grab stars, dodge puddles. */
-  var LANES=[W*.19,W*.4,W*.61],lane=1,lx=LANES[1],items=[],spawnT=.8;
+  var LANES=[W*.29,W*.5,W*.71],lane=1,lx=LANES[1],items=[],spawnT=.8;
   return{duration:15,target:220,instantTap:true,realTime:true,demoInterval:.45,
     onPlayStart:function(){lane=1;lx=LANES[1];items=[];spawnT=.7},
     update:function(dt){
@@ -4591,7 +4595,7 @@ lanes:function(d){
     draw:function(){
       /* road */
       ctx.fillStyle='rgba(255,255,255,.13)';
-      rrPath(W*.06,H*.15,W*.68,H*.72,24);ctx.fill();
+      rrPath(W*.16,H*.15,W*.68,H*.72,24);ctx.fill();
       LANES.forEach(function(lx2,i){
         ctx.fillStyle=i===lane?'rgba(167,232,208,.3)':'rgba(255,255,255,.08)';
         rrPath(lx2-W*.095,H*.15,W*.19,H*.72,18);ctx.fill();
@@ -4617,7 +4621,7 @@ lanes:function(d){
         1+Math.abs(Math.sin(elapsed*8))*.07,
         clamp((LANES[lane]-lx)/(W*.1),-1,1));
       /* tap-zone arrows */
-      [[W*.14,-1],[W*.66,1]].forEach(function(az){
+      [[W*.24,-1],[W*.76,1]].forEach(function(az){
         var bob=Math.sin(elapsed*5)*4*az[1];
         ctx.fillStyle='rgba(10,10,24,.4)';
         ctx.beginPath();ctx.arc(az[0],H*.92,W*.062,0,7);ctx.fill();
@@ -4628,7 +4632,7 @@ lanes:function(d){
       });
     },
     tap:function(x){
-      var nl=clamp(lane+(x<W*.4?-1:1),0,2);
+      var nl=clamp(lane+(x<W*.5?-1:1),0,2);
       if(nl!==lane){lane=nl;tone(660,.09,'sine',.07,0,880);buzz(10)}
     },
     hint:function(){
@@ -4641,7 +4645,7 @@ lanes:function(d){
         if(need.puddle&&need.lane===lane)dir=lane===0?1:-1;
         else if(!need.puddle&&need.lane!==lane)dir=need.lane>lane?1:-1;
       }
-      return{x:dir<0?W*.14:(dir>0?W*.66:lx),y:H*.92,dir:dir,
+      return{x:dir<0?W*.24:(dir>0?W*.76:lx),y:H*.92,dir:dir,
         itemLane:need?need.lane:null,itemPuddle:need?need.puddle:null,
         itemY:need?need.y:null,lane:lane};
     },
@@ -4650,16 +4654,16 @@ lanes:function(d){
 },
 pinball:function(d){
   /* TAP left / right half to flip. Keep the slime ball up, hit stars. */
-  var ball={x:W*.45,y:H*.3,vx:W*.18,vy:0},bumpers=[],flipL=0,flipR=0;
-  var wallL=W*.14,wallR=W*.76,topY=H*.17,flipY=H*.8;
+  var ball={x:W*.5,y:H*.3,vx:W*.18,vy:0},bumpers=[],flipL=0,flipR=0;
+  var wallL=W*.19,wallR=W*.81,topY=H*.17,flipY=H*.8;
   function resetBall(){
-    ball={x:W*.67,y:H*.24,vx:-W*.12,vy:H*.05};
-    bumpers=[{x:W*.27,y:H*.34},{x:W*.45,y:H*.27},{x:W*.63,y:H*.34}]
+    ball={x:W*.72,y:H*.24,vx:-W*.12,vy:H*.05};
+    bumpers=[{x:W*.32,y:H*.34},{x:W*.5,y:H*.27},{x:W*.68,y:H*.34}]
       .map(function(b){return{x:b.x,y:b.y,glow:0}});
   }
   resetBall();
   function flipper(side){ /* side -1 left, +1 right */
-    var pivotX=side<0?W*.2:W*.7;
+    var pivotX=side<0?W*.25:W*.75;
     var flip=side<0?flipL:flipR;
     var ang=.55-flip*1.1; /* rest droop -> kicked up */
     var len=W*.19;
@@ -4733,7 +4737,7 @@ pinball:function(d){
       rrPath(wallL-W*.03,topY-H*.03,wallR-wallL+W*.06,H*.76,26);ctx.stroke();
       /* drain gap marker */
       ctx.fillStyle='rgba(232,93,117,.5)';
-      rrPath(W*.39,H*.9,W*.12,H*.025,10);ctx.fill();
+      rrPath(W*.44,H*.9,W*.12,H*.025,10);ctx.fill();
       /* cabinet decals: side guides + soft stars */
       ctx.fillStyle='rgba(255,255,255,.14)';
       [[wallL+W*.02,1],[wallR-W*.02,-1]].forEach(function(gd){
@@ -4741,7 +4745,7 @@ pinball:function(d){
         ctx.lineTo(gd[0]+gd[1]*W*.09,H*.62);ctx.lineTo(gd[0],H*.72);
         ctx.closePath();ctx.fill();
       });
-      [[.29,.52],[.61,.52],[.45,.62]].forEach(function(sd2){
+      [[.34,.52],[.66,.52],[.5,.62]].forEach(function(sd2){
         ctx.save();ctx.globalAlpha=.35;
         drawShape('star',W*sd2[0],H*sd2[1],W*.03,'#ffffff',elapsed*.6);
         ctx.restore();
@@ -4770,7 +4774,7 @@ pinball:function(d){
         ctx.fillStyle='#15152b';
         ctx.beginPath();ctx.arc(f.x0,f.y0,8,0,7);ctx.fill();
         /* tap-zone arrow */
-        var ax=side<0?W*.2:W*.7;
+        var ax=side<0?W*.25:W*.75;
         ctx.fillStyle='rgba(10,10,24,.4)';
         ctx.beginPath();ctx.arc(ax,H*.92,W*.058,0,7);ctx.fill();
         ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=3.5;
@@ -4785,13 +4789,13 @@ pinball:function(d){
       ctx.restore();
     },
     tap:function(x){
-      if(x<W*.45){flipL=1;tone(560,.07,'sine',.06,0,840)}
+      if(x<W*.5){flipL=1;tone(560,.07,'sine',.06,0,840)}
       else{flipR=1;tone(560,.07,'sine',.06,0,840)}
       buzz(10);
     },
     hint:function(){
-      var side=ball.x<W*.45?-1:1;
-      return{x:side<0?W*.2:W*.7,y:H*.92,side:side,
+      var side=ball.x<W*.5?-1:1;
+      return{x:side<0?W*.25:W*.75,y:H*.92,side:side,
         ballX:ball.x,ballY:ball.y,ballVy:ball.vy};
     },
     demoReady:function(){
@@ -4803,7 +4807,7 @@ shadow:function(d){
   /* TAP the silhouette that matches the shown object. */
   var KINDS=['star','heart','apple','fish','balloon','crown','tree','diamond'];
   var prompt=null,options=[],round=0,shakeT=0,shakeI=-1;
-  var SLOTS=[[.21,.56],[.59,.56],[.21,.77],[.59,.77]];
+  var SLOTS=[[.31,.56],[.69,.56],[.31,.77],[.69,.77]];
   function newRound(){
     var kinds=KINDS.slice();
     for(var i=kinds.length-1;i>0;i--){var j=Math.floor(R()*(i+1));
@@ -4828,13 +4832,13 @@ shadow:function(d){
     draw:function(){
       /* prompt card with the colored object + mascot */
       ctx.fillStyle='rgba(255,255,255,.94)';
-      rrPath(W*.16,H*.17,W*.48,H*.21,24);ctx.fill();
+      rrPath(W*.26,H*.17,W*.48,H*.21,24);ctx.fill();
       ctx.strokeStyle='rgba(21,21,43,.55)';ctx.lineWidth=3.5;
-      rrPath(W*.16,H*.17,W*.48,H*.21,24);ctx.stroke();
-      drawMascot(W*.27,H*.275,W*.062,'happy',1+Math.sin(elapsed*4)*.04,1);
-      drawObj(prompt.kind,W*.47,H*.275,W*.082*(1+Math.sin(elapsed*4)*.05),
+      rrPath(W*.26,H*.17,W*.48,H*.21,24);ctx.stroke();
+      drawMascot(W*.37,H*.275,W*.062,'happy',1+Math.sin(elapsed*4)*.04,1);
+      drawObj(prompt.kind,W*.57,H*.275,W*.082*(1+Math.sin(elapsed*4)*.05),
         prompt.color);
-      drawShape('triangle',W*.4,H*.425,W*.032,'#fff',Math.PI);
+      drawShape('triangle',W*.5,H*.425,W*.032,'#fff',Math.PI);
       options.forEach(function(o,i){
         var sx2=o.x+(shakeT>0&&shakeI===i?Math.sin(elapsed*30)*5*shakeT:0);
         ctx.save();ctx.shadowColor='rgba(0,0,0,.4)';
@@ -4865,7 +4869,7 @@ shadow:function(d){
 countmatch:function(d){
   /* TAP the group with the same number of stars as shown. */
   var n=4,options=[],round=0,shakeT=0,shakeI=-1;
-  var SLOTS=[[.2,.68],[.4,.68],[.6,.68]];
+  var SLOTS=[[.3,.68],[.5,.68],[.7,.68]];
   function starPos(cx,cy,count,i,spread){
     var cols=Math.ceil(Math.sqrt(count));
     var rows=Math.ceil(count/cols);
@@ -4900,15 +4904,15 @@ countmatch:function(d){
     draw:function(){
       /* prompt card */
       ctx.fillStyle='rgba(255,255,255,.94)';
-      rrPath(W*.14,H*.17,W*.52,H*.24,24);ctx.fill();
+      rrPath(W*.24,H*.17,W*.52,H*.24,24);ctx.fill();
       ctx.strokeStyle='rgba(21,21,43,.55)';ctx.lineWidth=3.5;
-      rrPath(W*.14,H*.17,W*.52,H*.24,24);ctx.stroke();
-      drawMascot(W*.23,H*.29,W*.055,'happy',1+Math.sin(elapsed*4)*.04,1);
+      rrPath(W*.24,H*.17,W*.52,H*.24,24);ctx.stroke();
+      drawMascot(W*.33,H*.29,W*.055,'happy',1+Math.sin(elapsed*4)*.04,1);
       for(var i=0;i<n;i++){
-        var p=starPos(W*.47,H*.29,n,i,W*.085);
+        var p=starPos(W*.57,H*.29,n,i,W*.085);
         drawObj('star',p.x,p.y,W*.038,'#ffd60a');
       }
-      drawShape('triangle',W*.4,H*.455,W*.032,'#fff',Math.PI);
+      drawShape('triangle',W*.5,H*.455,W*.032,'#fff',Math.PI);
       options.forEach(function(o,oi){
         var sx2=o.x+(shakeT>0&&shakeI===oi?Math.sin(elapsed*30)*5*shakeT:0);
         ctx.save();ctx.shadowColor='rgba(0,0,0,.4)';
@@ -4963,7 +4967,7 @@ pattern:function(d){
       var t2=opts[a];opts[a]=opts[b];opts[b]=t2}
     options=opts.map(function(p,i){
       return{shape:p[0],color:p[1],ok:p[0]===answer[0],
-        x:W*(.2+i*.2),y:H*.72,pop:0};
+        x:W*(.3+i*.2),y:H*.72,pop:0};
     });
   }
   newRound();
@@ -4974,12 +4978,12 @@ pattern:function(d){
       options.forEach(function(o){o.pop=Math.min(1,o.pop+dt*5)});
     },
     draw:function(){
-      drawMascot(W*.4,H*.26,W*.07,'happy',1+Math.sin(elapsed*4)*.04);
+      drawMascot(W*.5,H*.26,W*.07,'happy',1+Math.sin(elapsed*4)*.04);
       /* pattern row */
       ctx.fillStyle='rgba(255,255,255,.16)';
-      rrPath(W*.05,H*.38,W*.7,H*.17,24);ctx.fill();
+      rrPath(W*.15,H*.38,W*.7,H*.17,24);ctx.fill();
       ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=3.5;
-      rrPath(W*.05,H*.38,W*.7,H*.17,24);ctx.stroke();
+      rrPath(W*.15,H*.38,W*.7,H*.17,24);ctx.stroke();
       seq.forEach(function(p,i){
         var x=W*(.13+i*.11),y=H*.465;
         ctx.fillStyle='rgba(255,255,255,.92)';
@@ -4993,7 +4997,7 @@ pattern:function(d){
       ctx.beginPath();ctx.arc(qx,qy,W*.052,0,7);ctx.stroke();ctx.setLineDash([]);
       ctx.save();ctx.globalAlpha=.45+.3*Math.sin(elapsed*4);
       drawShape('star',qx,qy,W*.03,'#ffffff',0);ctx.restore();
-      drawShape('triangle',W*.4,H*.6,W*.032,'#fff',Math.PI);
+      drawShape('triangle',W*.5,H*.6,W*.032,'#fff',Math.PI);
       options.forEach(function(o,i){
         var sx2=o.x+(shakeT>0&&shakeI===i?Math.sin(elapsed*30)*5*shakeT:0);
         ctx.save();ctx.shadowColor='rgba(0,0,0,.4)';
@@ -5024,7 +5028,7 @@ pattern:function(d){
 bubbles:function(d){
   /* TAP a group of same-color touching bubbles to pop them all. */
   var COLS=5,ROWS=6,board=[],COLORS=['#e85d75','#5fb0c4','#e0a458'];
-  var bx0=W*.17,by0=H*.26,dx=W*.115,dy=H*.088,r=W*.052;
+  var bx0=W*.25,by0=H*.26,dx=W*.115,dy=H*.088,r=W*.052;
   var shakeT=0,shakeCell=null;
   function cellXY(c,rw){return{x:bx0+c*dx+(rw%2?dx*.28:0),y:by0+rw*dy}}
   function newBoard(){
@@ -5082,7 +5086,7 @@ bubbles:function(d){
         cell.age=Math.min(1,cell.age+dt*3.2)})});
     },
     draw:function(){
-      drawMascot(W*.4,H*.175,W*.052,'happy',1+Math.sin(elapsed*4)*.04);
+      drawMascot(W*.5,H*.175,W*.052,'happy',1+Math.sin(elapsed*4)*.04);
       for(var rw=0;rw<ROWS;rw++)for(var c=0;c<COLS;c++){
         var cell=board[rw][c],p=cellXY(c,rw);
         var sc=cell.age<1?cell.age*(2-cell.age):1;
@@ -5128,7 +5132,7 @@ bubbles:function(d){
     },
     hint:function(){
       var g=bestGroup();
-      if(!g||!g.length)return{x:W*.4,y:H*.5};
+      if(!g||!g.length)return{x:W*.5,y:H*.5};
       var p=cellXY(g[0][0],g[0][1]);
       return{x:p.x,y:p.y,groupSize:g.length};
     }
@@ -5141,7 +5145,7 @@ train:function(d){
      (left or right). The badge above a train points to its station
      and matches its roof color; the front train's station wears the
      star. Trains arrive a little faster as you route them well. */
-  var JX=W*.4,JY=H*.5,STY=H*.685,STLX=W*.17,STRX=W*.63;
+  var JX=W*.5,JY=H*.5,STY=H*.685,STLX=W*.27,STRX=W*.73;
   var trains=[],switchLeft=false,routed=0,spawnT=0,first=true;
   function approachTime(){return Math.max(2.35,3.45-routed*.13)}
   function spawn(){
@@ -5289,12 +5293,12 @@ train:function(d){
         (trains.length?trains[0].starLeft:null);
       /* hills + tunnel the trains come out of */
       ctx.fillStyle='rgba(109,185,143,.45)';
-      ctx.beginPath();ctx.ellipse(W*.13,H*.34,W*.24,H*.08,0,Math.PI,0);ctx.fill();
-      ctx.beginPath();ctx.ellipse(W*.68,H*.32,W*.26,H*.09,0,Math.PI,0);ctx.fill();
+      ctx.beginPath();ctx.ellipse(W*.2,H*.34,W*.24,H*.08,0,Math.PI,0);ctx.fill();
+      ctx.beginPath();ctx.ellipse(W*.78,H*.32,W*.26,H*.09,0,Math.PI,0);ctx.fill();
       ctx.fillStyle='rgba(87,167,115,.85)';
       ctx.beginPath();ctx.ellipse(JX,H*.24,W*.27,H*.11,0,Math.PI,0);ctx.fill();
-      drawObj('tree',W*.15,H*.3,W*.06,'#57a773');
-      drawObj('tree',W*.66,H*.28,W*.055,'#6db98f');
+      drawObj('tree',W*.25,H*.3,W*.06,'#57a773');
+      drawObj('tree',W*.76,H*.28,W*.055,'#6db98f');
       ctx.fillStyle='#2c2c44';
       rrPath(JX-W*.085,H*.13,W*.17,H*.14,42);ctx.fill();
       ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=4;
@@ -5354,7 +5358,7 @@ train:function(d){
         W*.04,0,7);ctx.fill();
       ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke();
       drawButtonRing(lx,ly-H*.02,W*.085);
-      drawMascot(W*.17,H*.855,W*.052,'happy',1+Math.sin(elapsed*4)*.04,1);
+      drawMascot(W*.27,H*.855,W*.052,'happy',1+Math.sin(elapsed*4)*.04,1);
     },
     tap:function(){
       switchLeft=!switchLeft;
@@ -5407,7 +5411,8 @@ train:function(d){
         Use addScore()/failHit()/burst()/sGood()/sPerfect() so scoring,
         stamps, mascot reactions and SE stay identical everywhere.
         Draw the mascot with drawMascot(x,y,r,mood,squash,look).
-        Keep action inside x 6%..76%, y 14%..84% (rail/caption safe).
+        Center layouts on x 50% (full width); keep tappable centers
+        inside x 14%..86%, y 14%..84% (compact rail/caption safe).
         Calm colors, no flashing frames, no text, no external assets.
      2. GAME_META entry: {verb:'tap'|'drag'|'hold', goal:[shape,color],
           bg:[c1,c2], pattern, lives?, stem:{wave,oct,bell?,arp?}}
@@ -5415,9 +5420,9 @@ train:function(d){
           drawMiniDemo().
    Template:
      mygame:function(d){ var hits=0; return{duration:15,target:200,
-       update:function(dt){}, draw:function(){ drawMascot(W*.4,H*.45,W*.1,'happy',1); },
+       update:function(dt){}, draw:function(){ drawMascot(W*.5,H*.45,W*.1,'happy',1); },
        tap:function(x,y){ hits++; addScore(20,x,y); sGood(combo); },
-       hint:function(){ return{x:W*.4,y:H*.45} } }; }
+       hint:function(){ return{x:W*.5,y:H*.45} } }; }
    Variants are data-driven: each cycle raises the tier factories read
    as speed/density modifiers, and the world tint rotates. */
 var GAME_META={
@@ -6205,7 +6210,7 @@ function frame(ts){
     var st2=stampState,sp2=st2.t<.16?st2.t/.16:1,se=1+(1-sp2)*(1-sp2)*1.6;
     ctx.save();
     ctx.globalAlpha=st2.t>.55?1-(st2.t-.55)/.3:1;
-    ctx.translate(clamp(st2.x,W*.18,W*.78),clamp(st2.y,H*.2,H*.78));
+    ctx.translate(clamp(st2.x,W*.14,W*.86),clamp(st2.y,H*.2,H*.78));
     ctx.rotate(-.14);ctx.scale(se,se);
     drawMascot(42,-36,19,st2.sym==='✓'?'excited':'worried',1);
     ctx.fillStyle=st2.color;ctx.beginPath();ctx.arc(0,0,34,0,7);ctx.fill();
@@ -6419,7 +6424,7 @@ window.addEventListener('keydown',function(e){
     if(state==='paused')closePause();
     else if(state==='result'){startGame(idx);startPlay()}
     else{beginLive(); /* space during attract plays the visible state */
-      if(VERB[game.type]==='hold'){if(!e.repeat&&game.holdStart)game.holdStart(W*.4,H*.8)}
+      if(VERB[game.type]==='hold'){if(!e.repeat&&game.holdStart)game.holdStart(W*.5,H*.8)}
       else if(VERB[game.type]==='drag'){
         var h2=game.hint&&game.hint();
         if(game.tapTo&&h2)game.tapTo(h2.x,h2.y);

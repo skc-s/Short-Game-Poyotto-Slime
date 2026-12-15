@@ -46,6 +46,12 @@
     @media (min-width:620px) and (max-width:720px),(min-width:900px) and (max-width:1000px){
       #stage{width:min(100vw,calc(100dvh * 3 / 4))!important;height:min(100dvh,calc(100vw * 4 / 3))!important}
     }
+    /* --- Duo p2 2026-12-16: 下帯を消すテスト --- */
+    /* 開いて縦だけ、ステージと枠の高さを大きい画面サイズ(100lvh)で取り、画面いっぱい(951px)まで広げる。100dvhは869pxで止まって帯が残るため */
+    @media (min-width:620px) and (max-width:720px){
+      #wrap{height:100lvh!important}
+      #stage{width:100vw!important;height:100lvh!important}
+    }
   }
   #slide{position:absolute;inset:0;will-change:transform;z-index:1}
   #incoming{position:absolute;inset:0;will-change:transform;z-index:0;transform:translateY(100%)}
@@ -7721,8 +7727,8 @@ startGame(0);
 requestAnimationFrame(frame);
 </script>
 <script>
-/* Duo診断用 p1: 実測とステージ幅を確認する(レイアウト確定後に消す) */
-(function(){var p=document.createElement('div');p.style.cssText='position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);';document.body.appendChild(p);var d=document.createElement('div');d.id='duover';d.style.cssText='position:fixed;right:8px;bottom:8px;z-index:9999;font:10px/1.5 monospace;color:#cfe0ff;background:rgba(5,8,30,.82);border:1px solid rgba(140,160,255,.5);border-radius:8px;padding:6px 8px;pointer-events:none;white-space:pre;text-align:left';document.body.appendChild(d);function n(v){return Math.round(v);}function u(){var st=document.getElementById('stage');var r=st?st.getBoundingClientRect():null;var cs=getComputedStyle(p);var b440=matchMedia('(min-width:440px) and (max-width:520px)').matches?1:0;var b620=matchMedia('(min-width:620px) and (max-width:720px)').matches?1:0;var b900=matchMedia('(min-width:900px) and (max-width:1000px)').matches?1:0;d.textContent=['p1 '+innerWidth+'x'+innerHeight,'stage '+(r?Math.round(r.width)+'x'+Math.round(r.height):'-'),'sa '+n(parseFloat(cs.paddingLeft))+'/'+n(parseFloat(cs.paddingRight))+'/'+n(parseFloat(cs.paddingTop))+'/'+n(parseFloat(cs.paddingBottom)),'band 440:'+b440+' 620:'+b620+' 900:'+b900].join('\n');}u();addEventListener('resize',u);addEventListener('orientationchange',function(){setTimeout(u,300);});setInterval(u,1000);})();
+/* Duo診断用 p2: 下帯を消すテスト(100lvh)。ステージが951pxになるか確認する(レイアウト確定後に消す) */
+(function(){var p=document.createElement('div');p.style.cssText='position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);';document.body.appendChild(p);var d=document.createElement('div');d.id='duover';d.style.cssText='position:fixed;right:8px;bottom:8px;z-index:9999;font:10px/1.5 monospace;color:#cfe0ff;background:rgba(5,8,30,.82);border:1px solid rgba(140,160,255,.5);border-radius:8px;padding:6px 8px;pointer-events:none;white-space:pre;text-align:left';document.body.appendChild(d);function n(v){return Math.round(v);}function u(){var st=document.getElementById('stage');var r=st?st.getBoundingClientRect():null;var cs=getComputedStyle(p);var b440=matchMedia('(min-width:440px) and (max-width:520px)').matches?1:0;var b620=matchMedia('(min-width:620px) and (max-width:720px)').matches?1:0;var b900=matchMedia('(min-width:900px) and (max-width:1000px)').matches?1:0;d.textContent=['p2 '+innerWidth+'x'+innerHeight,'stage '+(r?Math.round(r.width)+'x'+Math.round(r.height):'-'),'sa '+n(parseFloat(cs.paddingLeft))+'/'+n(parseFloat(cs.paddingRight))+'/'+n(parseFloat(cs.paddingTop))+'/'+n(parseFloat(cs.paddingBottom)),'band 440:'+b440+' 620:'+b620+' 900:'+b900].join('\n');}u();addEventListener('resize',u);addEventListener('orientationchange',function(){setTimeout(u,300);});setInterval(u,1000);})();
 </script>
 </body>
 </html>

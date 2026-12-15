@@ -5739,18 +5739,10 @@ function go(dir,vel){
     if(q){go(q>0?1:-1);queuedDir=transitioning?q-(q>0?1:-1):0}
   };
   animateSheets(toY,0,dur,EASE_OUT,transitionSettle);
-  /* pre-render both neighbors of the target while the sheet moves:
-     WAAPI runs on the compositor, so this never hitches the slide,
-     and a rapid follow-up swipe either way settles into a ready scene */
+  /* Duo p3 2026-12-16: なめらかにするため、スライド中の隣ゲームの事前描画をやめた。
+     描画は重い処理で、スライド中にメインスレッドをふさぐとコマ落ちする。
+     隣ゲームはスライドが終わったあとの schedulePeeks() で描画するので、次のスワイプには間に合う */
   pendingPeeks={};
-  [target+dir,target-dir].forEach(function(t2,i){
-    if(t2<0)return;
-    setTimeout(function(){
-      if(seq!==goSeq||!transitioning||pendingPeeks[t2])return;
-      var st=renderSnapshot(t2,t2>target?nextCtx:prevCtx);
-      if(st)pendingPeeks[t2]={idx:t2,stash:st};
-    },i===0?30:110);
-  });
 }
 function snapBack(){
   if(transitioning)return;
@@ -7727,8 +7719,8 @@ startGame(0);
 requestAnimationFrame(frame);
 </script>
 <script>
-/* Duo診断用 p2: 下帯を消すテスト(100lvh)。ステージが951pxになるか確認する(レイアウト確定後に消す) */
-(function(){var p=document.createElement('div');p.style.cssText='position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);';document.body.appendChild(p);var d=document.createElement('div');d.id='duover';d.style.cssText='position:fixed;right:8px;bottom:8px;z-index:9999;font:10px/1.5 monospace;color:#cfe0ff;background:rgba(5,8,30,.82);border:1px solid rgba(140,160,255,.5);border-radius:8px;padding:6px 8px;pointer-events:none;white-space:pre;text-align:left';document.body.appendChild(d);function n(v){return Math.round(v);}function u(){var st=document.getElementById('stage');var r=st?st.getBoundingClientRect():null;var cs=getComputedStyle(p);var b440=matchMedia('(min-width:440px) and (max-width:520px)').matches?1:0;var b620=matchMedia('(min-width:620px) and (max-width:720px)').matches?1:0;var b900=matchMedia('(min-width:900px) and (max-width:1000px)').matches?1:0;d.textContent=['p2 '+innerWidth+'x'+innerHeight,'stage '+(r?Math.round(r.width)+'x'+Math.round(r.height):'-'),'sa '+n(parseFloat(cs.paddingLeft))+'/'+n(parseFloat(cs.paddingRight))+'/'+n(parseFloat(cs.paddingTop))+'/'+n(parseFloat(cs.paddingBottom)),'band 440:'+b440+' 620:'+b620+' 900:'+b900].join('\n');}u();addEventListener('resize',u);addEventListener('orientationchange',function(){setTimeout(u,300);});setInterval(u,1000);})();
+/* Duo診断用 p3: スワイプをなめらかに(スライド中の描画をやめた)。(レイアウト確定後に消す) */
+(function(){var p=document.createElement('div');p.style.cssText='position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);';document.body.appendChild(p);var d=document.createElement('div');d.id='duover';d.style.cssText='position:fixed;right:8px;bottom:8px;z-index:9999;font:10px/1.5 monospace;color:#cfe0ff;background:rgba(5,8,30,.82);border:1px solid rgba(140,160,255,.5);border-radius:8px;padding:6px 8px;pointer-events:none;white-space:pre;text-align:left';document.body.appendChild(d);function n(v){return Math.round(v);}function u(){var st=document.getElementById('stage');var r=st?st.getBoundingClientRect():null;var cs=getComputedStyle(p);var b440=matchMedia('(min-width:440px) and (max-width:520px)').matches?1:0;var b620=matchMedia('(min-width:620px) and (max-width:720px)').matches?1:0;var b900=matchMedia('(min-width:900px) and (max-width:1000px)').matches?1:0;d.textContent=['p3 '+innerWidth+'x'+innerHeight,'stage '+(r?Math.round(r.width)+'x'+Math.round(r.height):'-'),'sa '+n(parseFloat(cs.paddingLeft))+'/'+n(parseFloat(cs.paddingRight))+'/'+n(parseFloat(cs.paddingTop))+'/'+n(parseFloat(cs.paddingBottom)),'band 440:'+b440+' 620:'+b620+' 900:'+b900].join('\n');}u();addEventListener('resize',u);addEventListener('orientationchange',function(){setTimeout(u,300);});setInterval(u,1000);})();
 </script>
 </body>
 </html>

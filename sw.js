@@ -6,7 +6,7 @@
    Bump CACHE_VERSION on every content push. */
 'use strict';
 
-var CACHE_VERSION = 'v5';
+var CACHE_VERSION = 'v6';
 var CACHE_NAME = 'poyotto-slime-' + CACHE_VERSION;
 var TIMEOUT_MS = 4000;
 
